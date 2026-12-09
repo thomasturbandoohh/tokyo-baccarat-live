@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/termos")({
-  head: () => pageHead("Termos de uso", "Regras de uso da plataforma Bac Bo Tokyo."),
+  head: () => pageHead("Termos de uso", "Regras de uso da plataforma Bacbo Tokyo."),
   component: Terms,
 });
 
@@ -12,9 +12,9 @@ function Terms() {
   return (
     <LegalPage title="Termos de uso" updated="dezembro de 2026">
       <section>
-        <h2>1. O que é o Bac Bo Tokyo</h2>
+        <h2>1. O que é o Bacbo Tokyo</h2>
         <p>
-          O Bac Bo Tokyo é uma ferramenta de análise que acompanha a mesa de Bac Bo ao vivo e envia
+          O Bacbo Tokyo é uma ferramenta de análise que acompanha a mesa de Bac Bo ao vivo e envia
           sinais de entrada. Não somos casa de apostas, não recebemos apostas e não movimentamos o seu
           dinheiro.
         </p>

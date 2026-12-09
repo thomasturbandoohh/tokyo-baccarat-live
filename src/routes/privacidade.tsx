@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/LegalPage";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/privacidade")({
-  head: () => pageHead("Política de privacidade", "Como o Bac Bo Tokyo trata os seus dados."),
+  head: () => pageHead("Política de privacidade", "Como o Bacbo Tokyo trata os seus dados."),
   component: Privacy,
 });
 

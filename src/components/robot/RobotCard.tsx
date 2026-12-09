@@ -13,7 +13,7 @@ const SIDE = {
     name: "Azul",
     bet: "Aposte no Jogador",
     text: "text-player",
-    bar: "bg-linear-to-r from-player-deep via-player to-foreground/90",
+    bar: "bg-linear-to-r from-player-deep via-player to-foreground/60",
     orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.86_0.1_250),var(--player)_45%,var(--player-deep))]",
     glow: "var(--player)",
   },
@@ -22,7 +22,7 @@ const SIDE = {
     name: "Vermelho",
     bet: "Aposte na Casa",
     text: "text-banker",
-    bar: "bg-linear-to-r from-banker-deep via-banker to-foreground/90",
+    bar: "bg-linear-to-r from-banker-deep via-banker to-foreground/60",
     orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
     glow: "var(--banker)",
   },
@@ -35,7 +35,7 @@ function GlideBar({ className }: { className?: string }) {
       <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/8">
         <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/80 to-transparent" />
       </div>
-      <div className="absolute inset-0 overflow-hidden rounded-full blur-[6px]">
+      <div className="absolute inset-0 overflow-hidden rounded-full opacity-50 blur-[4px]">
         <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/70 to-transparent" />
       </div>
     </div>
@@ -76,13 +76,13 @@ function Orb({ side }: { side: (typeof SIDE)[keyof typeof SIDE] }) {
         <span
           key={i}
           aria-hidden
-          className="absolute inset-3 animate-shock rounded-full border"
+          className="absolute inset-3 animate-shock rounded-full border opacity-50"
           style={{ "--i": i, borderColor: side.glow } as React.CSSProperties}
         />
       ))}
       <span
         aria-hidden
-        className="absolute inset-0 rounded-full opacity-60 blur-xl"
+        className="absolute inset-3 rounded-full opacity-30 blur-xl"
         style={{ background: side.glow }}
       />
       <span className="glass relative flex size-24 items-center justify-center rounded-full">
@@ -149,7 +149,7 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
           {/* reflexo que atravessa o vidro quando a entrada chega */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/18 to-transparent blur-md"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/8 to-transparent blur-md"
           />
           <Orb side={side} />
           <p
@@ -160,7 +160,7 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
           </p>
           <p
             className={cn("mt-2 font-display text-[2.9rem] font-extrabold leading-none tracking-tight", side.text)}
-            style={{ textShadow: `0 0 34px color-mix(in oklab, ${side.glow} 55%, transparent)` }}
+            style={{ textShadow: `0 0 34px color-mix(in oklab, ${side.glow} 28%, transparent)` }}
             aria-label={side.color}
           >
             {side.color.split("").map((ch, i) => (
@@ -216,7 +216,7 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
             aria-valuemax={100}
             aria-valuenow={Math.round(fraction * 100)}
           >
-            <div className="absolute inset-0 overflow-hidden rounded-full blur-[7px]" aria-hidden>
+            <div className="absolute inset-0 overflow-hidden rounded-full opacity-60 blur-[5px]" aria-hidden>
               <div
                 className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-linear", side.bar)}
                 style={{ transform: `scaleX(${fraction})` }}

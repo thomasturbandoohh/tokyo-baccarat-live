@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MAP_SIZE, mapEntries } from "@/lib/history";
+import { MAP_SIZE, mapEntries, sinceLogin } from "@/lib/history";
 
 describe("mapa do histórico", () => {
   it("mostra no máximo 20 entradas", () => {
@@ -16,5 +16,15 @@ describe("mapa do histórico", () => {
     expect(after).toHaveLength(20);
     expect(after[0]).toBe(2);
     expect(after.at(-1)).toBe(21);
+  });
+
+  it("depois de entrar de novo na conta, o histórico começa do zero", () => {
+    const login = Date.parse("2026-12-09T20:00:00Z");
+    const signals = [
+      { id: "novo", createdAt: "2026-12-09T20:05:00Z" },
+      { id: "antigo", createdAt: "2026-12-09T19:59:00Z" },
+    ];
+    expect(sinceLogin(signals, login).map((s) => s.id)).toEqual(["novo"]);
+    expect(sinceLogin(signals, Date.parse("2026-12-09T21:00:00Z"))).toEqual([]);
   });
 });

@@ -15,7 +15,7 @@ import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/entrar")({
-  head: () => pageHead("Entrar", "Entre ou crie a sua conta no Bac Bo Tokyo."),
+  head: () => pageHead("Entrar", "Entre ou crie a sua conta no Bacbo Tokyo."),
   component: AuthPage,
 });
 

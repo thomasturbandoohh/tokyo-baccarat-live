@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
-const LETTERS = ["B", "A", "C", "", "B", "O"];
+const LETTERS = ["B", "A", "C", "B", "O"];
 
-/** Título "BAC BO" espaçado com a linha "• LIVE" em azul, amarelo e vermelho. */
+/** Título "BACBO" espaçado com a linha "• TOKYO" em azul, amarelo e vermelho. */
 export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
   const title = size === "lg" ? "text-5xl" : size === "md" ? "text-4xl" : "text-xl";
   return (
@@ -14,7 +14,7 @@ export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; c
         )}
         style={{ marginRight: "-0.32em" }}
       >
-        BAC BO
+        BACBO
       </span>
       <LiveLine small={size === "sm"} />
     </div>
@@ -34,13 +34,13 @@ function LiveLine({ small, animated }: { small?: boolean; animated?: boolean }) 
         )}
       >
         <span className="size-1.5 animate-blink rounded-full bg-banker" />
-        LIVE
+        TOKYO
       </span>
     </div>
   );
 }
 
-/** Tela cheia: o "BAC BO" se monta letra por letra e a linha "• LIVE" se preenche. */
+/** Tela cheia: o "BACBO" se monta letra por letra e a linha "• TOKYO" se preenche. */
 export function BrandLoader() {
   return (
     <div

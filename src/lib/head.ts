@@ -1,6 +1,6 @@
 /** Metadados de uma página: título, descrição e as versões para compartilhamento. */
 export function pageHead(title: string, description: string, opts: { noindex?: boolean } = {}) {
-  const full = `${title} · Bac Bo Tokyo`;
+  const full = `${title} · Bacbo Tokyo`;
   return {
     meta: [
       { title: full },

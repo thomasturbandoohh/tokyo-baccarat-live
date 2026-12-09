@@ -28,9 +28,9 @@ function useSmooth(target: number, ms = 1700): number {
 type Tone = "player" | "banker" | "tie";
 
 const TONE: Record<Tone, { water: string; wave: string; glow: string }> = {
-  player: { water: "bg-linear-to-t from-player-deep to-player", wave: "text-player", glow: "bg-player/70" },
-  banker: { water: "bg-linear-to-t from-banker-deep to-banker", wave: "text-banker", glow: "bg-banker/70" },
-  tie: { water: "bg-linear-to-t from-tie-deep to-tie", wave: "text-tie", glow: "bg-tie/70" },
+  player: { water: "bg-linear-to-t from-player-deep to-player", wave: "text-player", glow: "bg-player/35" },
+  banker: { water: "bg-linear-to-t from-banker-deep to-banker", wave: "text-banker", glow: "bg-banker/35" },
+  tie: { water: "bg-linear-to-t from-tie-deep to-tie", wave: "text-tie", glow: "bg-tie/35" },
 };
 
 const WAVE = "M0 12 Q75 0 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 H0 Z";
@@ -63,7 +63,7 @@ function Water({ tone, level, speed }: { tone: Tone; level: number; speed: numbe
         <path d={WAVE} fill="currentColor" />
       </svg>
       <div className={cn("absolute inset-0 opacity-90", t.water)} />
-      <div className="absolute inset-x-0 top-0 h-8 bg-linear-to-b from-foreground/25 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-6 bg-linear-to-b from-foreground/10 to-transparent" />
     </div>
   );
 }
@@ -97,19 +97,19 @@ function Side({
     <div
       data-testid={`mesa-${side}`}
       className={cn(
-        "relative h-44 flex-1 overflow-hidden rounded-3xl border border-foreground/12 transition-[opacity,box-shadow,filter] duration-700 sm:h-52",
+        "relative h-44 flex-1 overflow-hidden rounded-3xl border border-foreground/8 transition-[opacity,box-shadow,filter] duration-700 sm:h-52",
         player
           ? "bg-linear-to-b from-player-deep/85 to-player-deep/35"
           : "bg-linear-to-b from-banker-deep/85 to-banker-deep/35",
-        "shadow-[inset_0_1px_0_0_oklch(1_0_0/22%),inset_0_0_30px_-10px_oklch(1_0_0/18%)]",
+        "shadow-[inset_0_1px_0_0_oklch(1_0_0/12%)]",
         picked &&
           (player
-            ? "shadow-[inset_0_1px_0_0_oklch(1_0_0/30%),0_0_46px_-8px_var(--player)]"
-            : "shadow-[inset_0_1px_0_0_oklch(1_0_0/30%),0_0_46px_-8px_var(--banker)]"),
+            ? "shadow-[inset_0_1px_0_0_oklch(1_0_0/16%),0_0_30px_-12px_var(--player)]"
+            : "shadow-[inset_0_1px_0_0_oklch(1_0_0/16%),0_0_30px_-12px_var(--banker)]"),
         dimmed && "opacity-55 saturate-75",
       )}
     >
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-foreground/12 to-transparent" aria-hidden />
+      <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-foreground/5 to-transparent" aria-hidden />
       <Water tone={side} level={level} speed={player ? 7 : 8.5} />
       <div
         className={cn(
@@ -171,7 +171,7 @@ export function TableBars({
       <Side label="JOGADOR" pct={player} side="player" reveal={on} picked={on && pick === "player"} dimmed={on && pick === "banker"} />
       <Side label="CASA" pct={banker} side="banker" reveal={on} picked={on && pick === "banker"} dimmed={on && pick === "player"} />
       <div className="absolute left-1/2 top-1/2 size-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background p-1.5 sm:size-32">
-        <div className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full border border-tie/60 bg-linear-to-b from-tie-deep to-tie-deep/50 shadow-[inset_0_2px_0_0_oklch(1_0_0/30%),inset_0_0_22px_-6px_oklch(1_0_0/30%)]">
+        <div className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full border border-tie/60 bg-linear-to-b from-tie-deep to-tie-deep/50 shadow-[inset_0_1px_0_0_oklch(1_0_0/18%)]">
           <Water tone="tie" level={tieLevel} speed={6} />
           <span
             className={cn(

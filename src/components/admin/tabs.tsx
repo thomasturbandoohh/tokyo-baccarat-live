@@ -14,14 +14,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -89,21 +81,11 @@ const FILTERS: { key: AccountStatus; label: string }[] = [
   { key: "blocked", label: "Bloqueados" },
   { key: "rejected", label: "Recusados" },
 ];
-const date = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
-
-function toDateInput(iso: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 export function UsersTab() {
   const qc = useQueryClient();
   const { user: me } = useSession();
   const [filter, setFilter] = useState<AccountStatus>("pending");
-  const [expiryFor, setExpiryFor] = useState<Profile | null>(null);
-  const [expiryDate, setExpiryDate] = useState("");
   const [deleting, setDeleting] = useState<Profile | null>(null);
 
   const users = useQuery({
@@ -129,14 +111,6 @@ export function UsersTab() {
       ),
     onError: oops,
   });
-  const setExpiry = useMutation({
-    mutationFn: (v: { id: string; until: string | null }) => getBackend().admin.setAccessUntil(v.id, v.until),
-    onSuccess: () => {
-      setExpiryFor(null);
-      return done("Validade salva.");
-    },
-    onError: oops,
-  });
   const remove = useMutation({
     mutationFn: (id: string) => getBackend().admin.deleteUser(id),
     onSuccess: () => {
@@ -151,19 +125,9 @@ export function UsersTab() {
   const list = all.filter((u) => u.status === filter);
   const busy = setStatus.isPending;
 
-  const openExpiry = (u: Profile) => {
-    setExpiryDate(toDateInput(u.accessUntil));
-    setExpiryFor(u);
-  };
-  const plusDays = (n: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + n);
-    setExpiryDate(toDateInput(d.toISOString()));
-  };
-
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar usuários">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filtrar usuários">
         {FILTERS.map((f) => (
           <button
             key={f.key}
@@ -203,7 +167,6 @@ export function UsersTab() {
           {list.map((u, i) => {
             const self = u.id === me?.id;
             const locked = self || u.isAdmin;
-            const expired = !!u.accessUntil && Date.parse(u.accessUntil) <= Date.now();
             return (
               <li
                 key={u.id}
@@ -231,14 +194,6 @@ export function UsersTab() {
                     {u.isAdmin ? "Admin" : STATUS_LABEL[u.status]}
                   </span>
                 </div>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Cadastro em {u.createdAt ? date.format(new Date(u.createdAt)) : "—"} · Validade:{" "}
-                  <span className={cn("font-semibold", expired ? "text-banker" : "text-foreground/90")}>
-                    {u.accessUntil
-                      ? `${date.format(new Date(u.accessUntil))}${expired ? " (vencida)" : ""}`
-                      : "sem prazo"}
-                  </span>
-                </p>
                 {locked ? (
                   <p className="mt-3 text-xs text-muted-foreground">
                     {self ? "Esta é a sua conta." : "Conta de administrador."}
@@ -285,9 +240,6 @@ export function UsersTab() {
                         Desbloquear
                       </Button>
                     )}
-                    <Button size="sm" variant="glass" onClick={() => openExpiry(u)}>
-                      Validade
-                    </Button>
                     <Button
                       size="sm"
                       variant="ghost"
@@ -304,54 +256,6 @@ export function UsersTab() {
         </ul>
       )}
 
-      <Dialog open={!!expiryFor} onOpenChange={(o) => !o && setExpiryFor(null)}>
-        <DialogContent className="max-w-sm rounded-3xl">
-          <DialogHeader>
-            <DialogTitle>Validade do acesso</DialogTitle>
-            <DialogDescription>
-              {expiryFor?.name} perde o acesso aos robôs no fim do dia escolhido. O usuário não vê esta data.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="flex flex-wrap gap-2">
-              {[7, 15, 30, 90].map((n) => (
-                <Button key={n} size="sm" variant="glass" onClick={() => plusDays(n)}>
-                  {n} dias
-                </Button>
-              ))}
-            </div>
-            <Label htmlFor="validade" className="text-xs text-muted-foreground">
-              Válido até
-            </Label>
-            <Input
-              id="validade"
-              type="date"
-              value={expiryDate}
-              onChange={(e) => setExpiryDate(e.target.value)}
-              className="h-11 rounded-xl"
-            />
-          </div>
-          <DialogFooter className="gap-2 sm:gap-2">
-            <Button
-              variant="glass"
-              disabled={setExpiry.isPending}
-              onClick={() => expiryFor && setExpiry.mutate({ id: expiryFor.id, until: null })}
-            >
-              Sem prazo
-            </Button>
-            <Button
-              variant="cta"
-              disabled={!expiryDate || setExpiry.isPending}
-              onClick={() =>
-                expiryFor &&
-                setExpiry.mutate({ id: expiryFor.id, until: new Date(`${expiryDate}T23:59:59`).toISOString() })
-              }
-            >
-              Salvar
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent className="max-w-sm rounded-3xl">
@@ -440,7 +344,7 @@ export function ApiTab() {
       }}
     >
       <Label htmlFor="chave" className="text-xs font-semibold text-muted-foreground">
-        Chave da LynxMetrics (Bac Bo Live)
+        Chave da LynxMetrics
       </Label>
       <Input
         id="chave"
@@ -715,10 +619,7 @@ export function StatsTab() {
           </div>
         ))}
       </div>
-      <Panel
-        title="Taxa de acerto real"
-        hint="Contada pelos resultados da mesa. Empate conta como GREEN; sinais em andamento ficam de fora."
-      >
+      <Panel title="Taxa de acerto">
         <div className="grid grid-cols-3 gap-3 text-center">
           <div>
             <p className="font-display text-2xl font-extrabold tabular-nums">{rate(s.winsTotal, s.lossesTotal)}</p>

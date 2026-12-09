@@ -53,18 +53,18 @@ export function PopupHost() {
             leaving ? "animate-popup-out" : "animate-popup-in",
           )}
           style={{
-            boxShadow: `var(--shadow-glass), 0 14px 50px -14px color-mix(in oklab, ${tone.aura} 60%, transparent)`,
+            boxShadow: `var(--shadow-glass), 0 14px 50px -14px color-mix(in oklab, ${tone.aura} 30%, transparent)`,
           }}
         >
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-background/45" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 bg-background/30" />
           <span
             aria-hidden
-            className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full opacity-35 blur-2xl"
+            className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full opacity-20 blur-2xl"
             style={{ background: tone.aura }}
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/20 to-transparent blur-md"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/8 to-transparent blur-md"
           />
           <div className="relative flex items-center gap-3.5 px-4 py-4">
             <div className="glass flex size-14 shrink-0 items-center justify-center rounded-2xl">
@@ -95,7 +95,7 @@ export function PopupHost() {
             />
             <div
               aria-hidden
-              className={cn("absolute inset-0 animate-drain blur-[5px]", tone.line)}
+              className={cn("absolute inset-0 animate-drain opacity-50 blur-[4px]", tone.line)}
               style={{ "--drain": `${VISIBLE_MS}ms` } as React.CSSProperties}
             />
           </div>

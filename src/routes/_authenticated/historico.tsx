@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Emoji } from "@/components/Emoji";
 import { useLiveTopic } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
-import { mapEntries } from "@/lib/history";
+import { historySince, mapEntries, sinceLogin } from "@/lib/history";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +61,10 @@ function HistoryPage() {
   });
   useLiveTopic("signals", ["signals", "bacbo"]);
 
-  const signals = data ?? [];
+  // O histórico começa do zero a cada entrada na conta.
+  const [since, setSince] = useState<number | null>(null);
+  useEffect(() => setSince(historySince()), []);
+  const signals = since === null ? [] : sinceLogin(data ?? [], since);
   const tally = {
     win: signals.filter((s) => s.status === "win").length,
     g1: signals.filter((s) => s.status === "win_g1").length,
@@ -73,10 +77,10 @@ function HistoryPage() {
     <>
       <header className="animate-rise">
         <h1 className="text-2xl font-bold">Histórico</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">Sinais enviados pelo robô Bac Bo</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">Entradas desde que você entrou na conta</p>
       </header>
 
-      {isPending ? (
+      {isPending || since === null ? (
         <div className="mt-6 space-y-4" aria-busy="true">
           <div className="skeleton h-20" />
           <div className="skeleton h-56" />
