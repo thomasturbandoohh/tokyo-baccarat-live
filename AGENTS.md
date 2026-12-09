@@ -43,3 +43,5 @@ use the editor.
 - **Emoji shown in the UI render through `<Emoji>`** (Apple-style images). Why: they must look the same on Android.
 - **Robots without a signal source are listed in `ROBOTS_WITH_TABLE` (`src/lib/backend/types.ts`)** and forced unavailable in `listRobots`. Why: a robot with no table must never look available, whatever the database flag says.
 - **Vercel needs no `NITRO_PRESET`**: outside the Lovable sandbox Nitro auto-detects Vercel. Why: verified by building with `VERCEL=1`; the sandbox always pins the Cloudflare preset.
+- **The chosen robot lives in `src/lib/chosen-robot.ts` (device storage) and is cleared on sign-out**; `/robos` redirects to it while it is available. Why: the owner wants the robot picked once per session.
+- **The history map size and ordering live in `src/lib/history.ts`**, tested in `src/test/history-map.test.ts`. Why: the "last N entries, newest pushes the oldest out" rule must stay testable.

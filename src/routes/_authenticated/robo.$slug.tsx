@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ResponsibleFooter } from "@/components/Brand";
@@ -9,6 +8,7 @@ import { TableBars } from "@/components/robot/TableBars";
 import { useServerNow } from "@/hooks/use-clock";
 import { useLiveTopic } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
+import { clearChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
 import { pageHead } from "@/lib/head";
 import { showPopup } from "@/lib/popups";
 import { phaseOf } from "@/lib/robot/phase";
@@ -19,22 +19,29 @@ export const Route = createFileRoute("/_authenticated/robo/$slug")({
   component: Dashboard,
 });
 
-const SIDE_TEXT = { player: "🔵 Azul", banker: "🔴 Vermelho" } as const;
+const SIDE_TEXT = { player: "AZUL", banker: "VERMELHO" } as const;
 
 /** Popup do resultado quando o sinal aberto muda de estado. */
 function announce(signal: Signal): void {
   const side = SIDE_TEXT[signal.side];
+  const base = { side: signal.side } as const;
   switch (signal.status) {
     case "win":
-      return showPopup({ emoji: "✅", title: "WIN", description: `Entrada bateu no ${side}`, tone: "win" });
+      return showPopup({ ...base, emoji: "✅", title: "GREEN", description: `A entrada bateu no ${side}`, tone: "win" });
     case "win_g1":
-      return showPopup({ emoji: "✅", title: "WIN no G1", description: `Entrada bateu no ${side}`, tone: "win" });
+      return showPopup({ ...base, emoji: "✅", title: "GREEN no G1", description: `A entrada bateu no ${side}`, tone: "win" });
     case "win_tie":
-      return showPopup({ emoji: "🟡", title: "WIN Empate", description: "A proteção pagou", tone: "tie" });
+      return showPopup({ emoji: "🟡", title: "GREEN no Empate", description: "A proteção do empate pagou", tone: "tie" });
     case "g1":
-      return showPopup({ emoji: "🔁", title: "G1", description: `Faça o G1, repita a entrada no ${side}`, tone: "gale" });
+      return showPopup({
+        ...base,
+        emoji: "⚠️",
+        title: "Faça o G1",
+        description: `Não bateu de primeira. Entre de novo no ${side}`,
+        tone: "gale",
+      });
     case "loss":
-      return showPopup({ emoji: "❌", title: "LOSS", description: "Entrada não bateu", tone: "loss" });
+      return showPopup({ ...base, emoji: "❌", title: "RED", description: "A entrada não bateu", tone: "loss" });
     default:
       return;
   }
@@ -79,6 +86,12 @@ function Dashboard() {
   }, [current, signal.isSuccess]);
 
   const robot = robots.data?.find((r) => r.slug === slug);
+  // Quem está no dashboard já escolheu: a escolha fica guardada até sair da conta.
+  const known = robots.isSuccess ? !!robot : null;
+  useEffect(() => {
+    if (known === true) setChosenRobot(slug);
+    if (known === false) clearChosenRobot();
+  }, [known, slug]);
   const loading = robots.isPending || table.isPending || signal.isPending;
 
   if (robots.isSuccess && !robot) {
@@ -103,26 +116,19 @@ function Dashboard() {
   const t = table.data;
 
   return (
-    <>
+    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-md flex-col">
       <header className="flex animate-rise items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link
-            to="/robos"
-            aria-label="Voltar para os robôs"
-            className="press flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-secondary/60"
-          >
-            <ArrowLeft className="size-5" aria-hidden />
-          </Link>
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold leading-tight">{robot?.name ?? "Robô"}</h1>
-            <p className="text-[11px] tracking-[0.2em] text-muted-foreground">{robot?.provider.toUpperCase()}</p>
-          </div>
+        <div className="min-w-0">
+          <h1 className="truncate text-xl font-extrabold leading-tight tracking-tight">{robot?.name ?? "Robô"}</h1>
+          <p className="mt-0.5 text-[11px] font-semibold tracking-[0.26em] text-muted-foreground">
+            {robot?.provider.toUpperCase()}
+          </p>
         </div>
         {!loading && (
           <span
             className={cn(
-              "flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold",
-              online ? "border-success/30 bg-success/10 text-success" : "border-border bg-secondary/60 text-muted-foreground",
+              "glass flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold",
+              online ? "text-success" : "text-muted-foreground",
             )}
           >
             <span className={cn("size-1.5 rounded-full", online ? "animate-blink bg-success" : "bg-muted-foreground")} />
@@ -131,22 +137,31 @@ function Dashboard() {
         )}
       </header>
 
-      {loading ? (
-        <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-center" aria-busy="true">
-          <div className="skeleton h-40 sm:h-48" />
-          <div className="skeleton h-64" />
-        </div>
-      ) : (
-        <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:items-center lg:gap-6">
-          <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
-            <TableBars player={t?.playerPct ?? 0} banker={t?.bankerPct ?? 0} tie={t?.tiePct ?? 0} muted={!online} />
+      <div className="flex flex-1 flex-col justify-center py-6">
+        {loading ? (
+          <div className="space-y-4" aria-busy="true">
+            <div className="skeleton h-44 sm:h-52" />
+            <div className="skeleton h-64" />
           </div>
-          <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
-            <RobotCard phase={phase} signal={current} now={now} />
+        ) : (
+          <div className="space-y-4">
+            <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
+              <TableBars
+                player={t?.playerPct ?? 0}
+                banker={t?.bankerPct ?? 0}
+                tie={t?.tiePct ?? 0}
+                reveal={phase === "entry"}
+                pick={current?.side ?? null}
+                muted={!online}
+              />
+            </div>
+            <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
+              <RobotCard phase={phase} signal={current} now={now} />
+            </div>
           </div>
-        </div>
-      )}
-      <ResponsibleFooter className="mt-10" />
-    </>
+        )}
+      </div>
+      <ResponsibleFooter />
+    </div>
   );
 }

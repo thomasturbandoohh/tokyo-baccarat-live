@@ -1,7 +1,8 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { AppSkeleton, BottomNav, NoticeModal, SignOutButton, StatusScreen } from "@/components/AppChrome";
+import { AppSkeleton, BottomNav, SignOutButton, StatusScreen } from "@/components/AppChrome";
+import { clearChosenRobot } from "@/lib/chosen-robot";
 import { Questionnaire } from "@/components/Questionnaire";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
@@ -17,6 +18,7 @@ function Gate() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (ready && !user) clearChosenRobot();
     if (ready && !user) void navigate({ to: "/entrar", replace: true });
   }, [ready, user, navigate]);
 
@@ -79,7 +81,6 @@ function Gate() {
 
   return (
     <>
-      <NoticeModal />
       <div className="mx-auto w-full max-w-md px-5 pb-32 pt-7 md:max-w-3xl lg:max-w-5xl">
         <Outlet />
       </div>

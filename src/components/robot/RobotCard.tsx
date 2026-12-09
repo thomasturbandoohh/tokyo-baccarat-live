@@ -8,15 +8,36 @@ import { cn } from "@/lib/utils";
 const ANALYZING = ["Analisando a mesa…", "Analisando padrões…", "Analisando possível entrada…"];
 
 const SIDE = {
-  player: { color: "AZUL", name: "Azul", bet: "Aposte no Jogador", emoji: "🔵", text: "text-player", bar: "bg-player", glow: "var(--player)" },
-  banker: { color: "VERMELHO", name: "Vermelho", bet: "Aposte na Casa", emoji: "🔴", text: "text-banker", bar: "bg-banker", glow: "var(--banker)" },
+  player: {
+    color: "AZUL",
+    name: "Azul",
+    bet: "Aposte no Jogador",
+    text: "text-player",
+    bar: "bg-linear-to-r from-player-deep via-player to-foreground/90",
+    orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.86_0.1_250),var(--player)_45%,var(--player-deep))]",
+    glow: "var(--player)",
+  },
+  banker: {
+    color: "VERMELHO",
+    name: "Vermelho",
+    bet: "Aposte na Casa",
+    text: "text-banker",
+    bar: "bg-linear-to-r from-banker-deep via-banker to-foreground/90",
+    orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
+    glow: "var(--banker)",
+  },
 } as const;
 
-/** Barra fina de carregamento infinito, lisa. */
+/** Barra fina de carregamento infinito, com brilho desfocado. */
 function GlideBar({ className }: { className?: string }) {
   return (
-    <div className={cn("h-[3px] w-full overflow-hidden rounded-full bg-foreground/8", className)} aria-hidden>
-      <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/70 to-transparent" />
+    <div className={cn("relative h-1 w-full", className)} aria-hidden>
+      <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/8">
+        <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/80 to-transparent" />
+      </div>
+      <div className="absolute inset-0 overflow-hidden rounded-full blur-[6px]">
+        <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/70 to-transparent" />
+      </div>
     </div>
   );
 }
@@ -29,7 +50,7 @@ function RotatingLine() {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <p key={i} className="animate-swap text-sm text-muted-foreground" aria-live="off">
+    <p key={i} className="animate-blur-in text-sm text-muted-foreground" aria-live="off">
       {ANALYZING[i]}
     </p>
   );
@@ -38,14 +59,40 @@ function RotatingLine() {
 function Idle({ emoji, title, children }: { emoji: string; title: string; children: React.ReactNode }) {
   return (
     <div className="flex animate-swap flex-col items-center px-6 py-9 text-center">
-      <div className="flex size-20 items-center justify-center rounded-full bg-background/60 ring-1 ring-border">
-        <Emoji char={emoji} size={44} />
+      <div className="glass flex size-[4.5rem] items-center justify-center rounded-[1.4rem]">
+        <Emoji char={emoji} size={40} />
       </div>
-      <h2 className="mt-5 text-2xl font-extrabold tracking-tight">{title}</h2>
-      <div className="mt-1.5 flex min-h-5 w-full flex-col items-center">{children}</div>
+      <h2 className="mt-5 text-balance text-[1.35rem] font-extrabold leading-tight tracking-tight">{title}</h2>
+      <div className="mt-2 flex min-h-5 w-full flex-col items-center">{children}</div>
     </div>
   );
 }
+
+/** Bolinha do lado da entrada, com anel de vidro e ondas de choque. */
+function Orb({ side }: { side: (typeof SIDE)[keyof typeof SIDE] }) {
+  return (
+    <div className="relative mx-auto flex size-24 animate-orb-pop items-center justify-center">
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          aria-hidden
+          className="absolute inset-3 animate-shock rounded-full border"
+          style={{ "--i": i, borderColor: side.glow } as React.CSSProperties}
+        />
+      ))}
+      <span
+        aria-hidden
+        className="absolute inset-0 rounded-full opacity-60 blur-xl"
+        style={{ background: side.glow }}
+      />
+      <span className="glass relative flex size-24 items-center justify-center rounded-full">
+        <span className={cn("size-12 rounded-full shadow-[inset_0_-6px_10px_oklch(0_0_0/35%)]", side.orb)} />
+      </span>
+    </div>
+  );
+}
+
+const CHIP = "rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap backdrop-blur-md";
 
 export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal | null; now: number }) {
   // Tempo total da barra de aposta: fixado quando a entrada aparece.
@@ -54,11 +101,13 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
   const isEntry = phase === "entry" && !!signal && !!side;
 
   let fraction = 0;
+  let seconds = 0;
   if (isEntry && signal) {
     const until = Date.parse(signal.betUntil);
     const key = `${signal.id}:${signal.gale}`;
     if (total.current?.key !== key) total.current = { key, ms: Math.max(1000, until - now) };
     fraction = Math.max(0, Math.min(1, (until - now) / total.current.ms));
+    seconds = Math.max(0, Math.ceil((until - now) / 1000));
   }
 
   return (
@@ -66,7 +115,7 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
       aria-live="polite"
       data-testid="robot-card"
       data-phase={phase}
-      className={cn("glass overflow-hidden rounded-3xl", isEntry && "animate-glow")}
+      className={cn("glass relative overflow-hidden rounded-[2rem]", isEntry && "animate-glow")}
       style={side ? ({ "--glow": side.glow } as React.CSSProperties) : undefined}
     >
       {phase === "off" && (
@@ -84,53 +133,101 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
       {phase === "analyzing" && (
         <Idle emoji="🤖" title="Aguarde">
           <RotatingLine />
-          <GlideBar className="mt-6 max-w-56" />
+          <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
 
       {phase === "entering" && (
         <Idle emoji="🎯" title="Entrando…">
           <p className="text-sm text-muted-foreground">Preparando a entrada</p>
-          <GlideBar className="mt-6 max-w-56" />
+          <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
 
       {isEntry && signal && side && (
-        <div className="animate-swap px-6 pb-6 pt-8 text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground">
-            {signal.gale === 1 ? (
-              <>
-                G1 <Emoji char="🔁" size={14} /> Repita a entrada
-              </>
-            ) : (
-              "Entrada confirmada"
-            )}
+        <div key={`${signal.id}:${signal.gale}`} className="relative px-5 pb-7 pt-8 text-center">
+          {/* reflexo que atravessa o vidro quando a entrada chega */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/18 to-transparent blur-md"
+          />
+          <Orb side={side} />
+          <p
+            className="mt-6 animate-blur-in text-[11px] font-bold uppercase tracking-[0.34em] text-muted-foreground"
+            style={{ "--i": 2 } as React.CSSProperties}
+          >
+            {signal.gale === 1 ? "G1 · Repita a entrada" : "Entrada confirmada"}
           </p>
-          <div className="mt-5 flex items-center justify-center gap-4">
-            <Emoji char={side.emoji} size={56} />
-            <div className="text-left">
-              <p className={cn("font-display text-4xl font-extrabold leading-none", side.text)}>{side.color}</p>
-              <p className="mt-1 text-sm font-semibold text-muted-foreground">{side.bet}</p>
-            </div>
+          <p
+            className={cn("mt-2 font-display text-[2.9rem] font-extrabold leading-none tracking-tight", side.text)}
+            style={{ textShadow: `0 0 34px color-mix(in oklab, ${side.glow} 55%, transparent)` }}
+            aria-label={side.color}
+          >
+            {side.color.split("").map((ch, i) => (
+              <span
+                key={i}
+                aria-hidden
+                className="inline-block animate-blur-in"
+                style={{ "--i": 3 + i * 0.6 } as React.CSSProperties}
+              >
+                {ch}
+              </span>
+            ))}
+          </p>
+          <p
+            className="mt-2 animate-blur-in text-sm font-semibold text-foreground/80"
+            style={{ "--i": 8 } as React.CSSProperties}
+          >
+            {side.bet}
+          </p>
+
+          {/* etapas: entrada e G1 */}
+          <div
+            className="mt-4 flex animate-blur-in justify-center gap-2"
+            style={{ "--i": 9 } as React.CSSProperties}
+            aria-hidden
+          >
+            {[0, 1].map((step) => (
+              <span
+                key={step}
+                className={cn("h-1 w-9 rounded-full", step <= signal.gale ? "bg-foreground/80" : "bg-foreground/15")}
+              />
+            ))}
           </div>
-          <div className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-xl border border-tie/25 bg-tie/10 px-3.5 py-2 text-sm font-semibold text-foreground/90">
-            <Emoji char="🟡" size={18} /> Proteção do empate
+
+          <div
+            className="mt-5 flex animate-blur-in flex-wrap items-center justify-center gap-2"
+            style={{ "--i": 10 } as React.CSSProperties}
+          >
+            <span className={cn(CHIP, "border-foreground/15 bg-foreground/8 tabular-nums")}>
+              Aposte em até {seconds}s
+            </span>
+            <span className={cn(CHIP, "flex items-center gap-1.5 border-tie/35 bg-tie/12 text-tie")}>
+              Proteção no empate <Emoji char="🟡" size={15} />
+            </span>
           </div>
-          <div className="mt-6">
-            <div
-              className="h-1.5 w-full overflow-hidden rounded-full bg-foreground/8"
-              role="progressbar"
-              aria-label="Tempo para apostar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(fraction * 100)}
-            >
+
+          <div
+            className="relative mx-auto mt-6 h-1.5 w-full max-w-48 animate-blur-in"
+            style={{ "--i": 11 } as React.CSSProperties}
+            role="progressbar"
+            aria-label="Tempo para apostar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(fraction * 100)}
+          >
+            <div className="absolute inset-0 overflow-hidden rounded-full blur-[7px]" aria-hidden>
               <div
                 className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-linear", side.bar)}
                 style={{ transform: `scaleX(${fraction})` }}
               />
             </div>
-            <p className="mt-2 text-[11px] tracking-wider text-muted-foreground">TEMPO PARA APOSTAR</p>
+            <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/10">
+              <div
+                className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-linear", side.bar)}
+                style={{ transform: `scaleX(${fraction})` }}
+              />
+            </div>
           </div>
         </div>
       )}
@@ -139,11 +236,11 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
         <Idle emoji="⏳" title="Aguarde o resultado da mesa…">
           {side && (
             <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              Entrada no <Emoji char={side.emoji} size={15} /> {side.name}
+              Entrada no <span className={cn("font-bold", side.text)}>{side.name}</span>
               {signal?.gale === 1 ? " · G1" : ""}
             </p>
           )}
-          <GlideBar className="mt-6 max-w-56" />
+          <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
     </section>

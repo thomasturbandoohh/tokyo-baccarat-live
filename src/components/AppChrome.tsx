@@ -1,11 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { Bot, History, UserRound } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Brand, ResponsibleFooter } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
+import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/robos", label: "Robôs", icon: Bot },
@@ -14,6 +15,8 @@ const NAV = [
 ] as const;
 
 export function BottomNav() {
+  // "Robôs" continua aceso dentro do dashboard do robô escolhido.
+  const inRobot = useRouterState({ select: (st) => st.location.pathname.startsWith("/robo/") });
   return (
     <nav
       aria-label="Navegação principal"
@@ -24,7 +27,10 @@ export function BottomNav() {
           <Link
             key={to}
             to={to}
-            className="press flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold text-muted-foreground transition-colors"
+            className={cn(
+              "press flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold text-muted-foreground transition-colors",
+              to === "/robos" && inRobot && "bg-foreground/8 text-foreground",
+            )}
             activeProps={{ className: "bg-foreground/8 text-foreground" }}
           >
             <Icon className="size-5" aria-hidden />
@@ -80,47 +86,6 @@ export function AppSkeleton() {
       <div className="skeleton h-7 w-40" />
       <div className="skeleton h-44 w-full" />
       <div className="skeleton h-60 w-full" />
-    </div>
-  );
-}
-
-/** Aviso do administrador: centralizado, emoji em cima, aparece uma vez por aviso. */
-export function NoticeModal() {
-  const { settings } = useSession();
-  const notice = settings?.notice;
-  const storageKey = "bbt-aviso-visto";
-  const [seen, setSeen] = useState<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    setSeen(window.localStorage.getItem(storageKey));
-  }, []);
-
-  if (!notice?.active || !notice.text.trim() || seen === undefined || seen === notice.updatedAt) {
-    return null;
-  }
-  const close = () => {
-    window.localStorage.setItem(storageKey, notice.updatedAt);
-    setSeen(notice.updatedAt);
-  };
-  return (
-    <div
-      className="fixed inset-0 z-[80] flex animate-fade items-center justify-center bg-background/80 px-5 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="aviso-titulo"
-    >
-      <div className="glass w-full max-w-sm animate-swap rounded-3xl px-6 py-8 text-center">
-        <Emoji char={notice.emoji || "📢"} size={60} />
-        <h2 id="aviso-titulo" className="mt-4 text-lg font-bold">
-          Aviso
-        </h2>
-        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-          {notice.text}
-        </p>
-        <Button variant="cta" size="xl" className="mt-6 w-full" onClick={close}>
-          Entendi
-        </Button>
-      </div>
     </div>
   );
 }

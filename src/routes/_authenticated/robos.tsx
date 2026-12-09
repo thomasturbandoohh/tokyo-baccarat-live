@@ -7,6 +7,7 @@ import cardMegaSicBac from "@/assets/card-megasicbac.jpg";
 import { BrandLoader, ResponsibleFooter } from "@/components/Brand";
 import { useLiveTopic, useSession } from "@/hooks/use-session";
 import { getBackend } from "@/lib/backend";
+import { getChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -32,12 +33,32 @@ function Robots() {
   useEffect(() => {
     if (!opening) return;
     const id = window.setTimeout(() => {
+      setChosenRobot(opening);
       void navigate({ to: "/robo/$slug", params: { slug: opening } });
     }, LOADER_MS);
     return () => window.clearTimeout(id);
   }, [opening, navigate]);
 
+  // O robô é escolhido uma vez só: quem já escolheu vai direto para ele.
+  const [chosen, setChosen] = useState<string | null | undefined>(undefined);
+  useEffect(() => setChosen(getChosenRobot()), []);
+  const chosenRobot = chosen ? robots?.find((r) => r.slug === chosen) : undefined;
+  const goDirect = !!chosenRobot?.enabled && !opening;
+  useEffect(() => {
+    if (goDirect && chosen) void navigate({ to: "/robo/$slug", params: { slug: chosen }, replace: true });
+  }, [goDirect, chosen, navigate]);
+
   const firstName = profile?.name.split(" ")[0] ?? "";
+
+  if (chosen === undefined || goDirect || (chosen && isPending)) {
+    return (
+      <div className="space-y-4" aria-busy="true">
+        <div className="skeleton h-12 w-48" />
+        <div className="skeleton h-44" />
+        <div className="skeleton h-64" />
+      </div>
+    );
+  }
 
   return (
     <>

@@ -7,17 +7,18 @@ export interface Popup {
   title: string;
   description: string;
   tone: PopupTone;
+  /** Lado da entrada, mostrado como bolinha à direita. */
+  side?: "player" | "banker";
 }
 
 let current: Popup | null = null;
 let seq = 0;
 const listeners = new Set<() => void>();
-const prefs = { sound: true, vibration: true };
+const prefs = { sound: true };
 let audio: AudioContext | null = null;
 
-export function setFeedbackPrefs(next: { sound: boolean; vibration: boolean }): void {
+export function setFeedbackPrefs(next: { sound: boolean }): void {
   prefs.sound = next.sound;
-  prefs.vibration = next.vibration;
 }
 
 const TONES: Record<PopupTone, number[]> = {
@@ -55,13 +56,6 @@ export function showPopup(p: Omit<Popup, "id">): void {
   current = { ...p, id: ++seq };
   listeners.forEach((l) => l());
   if (prefs.sound) beep(p.tone);
-  if (prefs.vibration && typeof navigator !== "undefined" && "vibrate" in navigator) {
-    try {
-      navigator.vibrate(45);
-    } catch {
-      // vibração bloqueada pelo navegador
-    }
-  }
 }
 
 export function dismissPopup(id: number): void {

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BarChart3, Bot, Megaphone, Unplug, Users, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BarChart3, Bot, Unplug, Users, Wrench, type LucideIcon } from "lucide-react";
 
-import { ApiTab, MaintenanceTab, NoticeTab, RobotsTab, StatsTab, UsersTab } from "@/components/admin/tabs";
+import { ApiTab, MaintenanceTab, RobotsTab, StatsTab, UsersTab } from "@/components/admin/tabs";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,6 @@ const TABS: { key: string; label: string; icon: LucideIcon }[] = [
   { key: "usuarios", label: "Usuários", icon: Users },
   { key: "api", label: "API", icon: Unplug },
   { key: "robos", label: "Robôs", icon: Bot },
-  { key: "avisos", label: "Avisos", icon: Megaphone },
   { key: "estatisticas", label: "Estatísticas", icon: BarChart3 },
   { key: "manutencao", label: "Manutenção", icon: Wrench },
 ];
@@ -55,7 +54,7 @@ function AdminPage() {
         <h1 className="text-2xl font-bold">Painel admin</h1>
       </header>
 
-      <div className="-mx-5 mt-5 overflow-x-auto px-5 pb-1" role="tablist" aria-label="Seções do painel">
+      <div className="no-scrollbar -mx-5 mt-5 overflow-x-auto px-5 pb-1" role="tablist" aria-label="Seções do painel">
         <div className="flex w-max gap-2">
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
@@ -82,7 +81,6 @@ function AdminPage() {
         {active === "usuarios" && <UsersTab />}
         {active === "api" && <ApiTab />}
         {active === "robos" && <RobotsTab />}
-        {active === "avisos" && <NoticeTab />}
         {active === "estatisticas" && <StatsTab />}
         {active === "manutencao" && <MaintenanceTab />}
       </div>

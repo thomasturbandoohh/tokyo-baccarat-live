@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
+import { clearChosenRobot } from "@/lib/chosen-robot";
 import { getBackend, isConfigured, type AppSettings, type AuthUser, type Profile, type Topic } from "@/lib/backend";
 import { setFeedbackPrefs, showPopup } from "@/lib/popups";
 
@@ -76,6 +77,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (isConfigured) await getBackend().signOut();
+    clearChosenRobot();
     setUser(null);
     qc.clear();
   }, [qc]);
@@ -84,11 +86,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const settings = settingsQuery.data ?? null;
 
   useEffect(() => {
-    setFeedbackPrefs({
-      sound: profile?.soundEnabled ?? true,
-      vibration: profile?.vibrationEnabled ?? true,
-    });
-  }, [profile?.soundEnabled, profile?.vibrationEnabled]);
+    setFeedbackPrefs({ sound: profile?.soundEnabled ?? true });
+  }, [profile?.soundEnabled]);
 
   // Conta bloqueada ou excluída: avisa e desconecta.
   const kicked = useRef(false);

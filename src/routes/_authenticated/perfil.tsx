@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Camera, ChevronRight, LogOut, ShieldCheck, Vibrate, Volume2 } from "lucide-react";
+import { Camera, ChevronRight, LogOut, ShieldCheck, Volume2 } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 
@@ -38,7 +38,7 @@ function ProfilePage() {
   });
 
   const prefs = useMutation({
-    mutationFn: async (patch: { soundEnabled?: boolean; vibrationEnabled?: boolean }) => {
+    mutationFn: async (patch: { soundEnabled?: boolean }) => {
       if (!profile) return;
       await getBackend().updatePrefs(profile.id, patch);
     },
@@ -54,7 +54,6 @@ function ProfilePage() {
     .join("");
   const pending = prefs.isPending ? prefs.variables : undefined;
   const sound = pending?.soundEnabled ?? profile.soundEnabled;
-  const vibration = pending?.vibrationEnabled ?? profile.vibrationEnabled;
 
   return (
     <div className="mx-auto max-w-md">
@@ -118,18 +117,6 @@ function ProfilePage() {
             <span className="block text-xs text-muted-foreground">Toque curto a cada resultado</span>
           </span>
           <Switch checked={sound} onCheckedChange={(v) => prefs.mutate({ soundEnabled: v })} aria-label="Som" />
-        </label>
-        <label className="flex cursor-pointer items-center gap-3.5 px-5 py-4">
-          <Vibrate className="size-5 text-muted-foreground" aria-hidden />
-          <span className="flex-1">
-            <span className="block text-sm font-semibold">Vibração</span>
-            <span className="block text-xs text-muted-foreground">Vibra junto com os avisos</span>
-          </span>
-          <Switch
-            checked={vibration}
-            onCheckedChange={(v) => prefs.mutate({ vibrationEnabled: v })}
-            aria-label="Vibração"
-          />
         </label>
       </section>
 

@@ -717,7 +717,7 @@ export function StatsTab() {
       </div>
       <Panel
         title="Taxa de acerto real"
-        hint="Contada pelos resultados da mesa. Empate conta como WIN; sinais em andamento ficam de fora."
+        hint="Contada pelos resultados da mesa. Empate conta como GREEN; sinais em andamento ficam de fora."
       >
         <div className="grid grid-cols-3 gap-3 text-center">
           <div>
@@ -726,11 +726,11 @@ export function StatsTab() {
           </div>
           <div>
             <p className="font-display text-2xl font-extrabold tabular-nums text-success">{s.winsTotal}</p>
-            <p className="text-xs text-muted-foreground">WIN</p>
+            <p className="text-xs text-muted-foreground">GREEN</p>
           </div>
           <div>
             <p className="font-display text-2xl font-extrabold tabular-nums text-banker">{s.lossesTotal}</p>
-            <p className="text-xs text-muted-foreground">LOSS</p>
+            <p className="text-xs text-muted-foreground">RED</p>
           </div>
         </div>
       </Panel>

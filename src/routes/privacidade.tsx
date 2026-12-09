@@ -15,7 +15,7 @@ function Privacy() {
         <h2>1. Dados que guardamos</h2>
         <p>
           Nome, e-mail, foto de perfil (se você enviar), as respostas do questionário inicial, suas
-          preferências de som e vibração e a situação da sua conta. A senha é guardada de forma
+          preferência de som e a situação da sua conta. A senha é guardada de forma
           cifrada: nem o administrador consegue ver ou alterar.
         </p>
       </section>
