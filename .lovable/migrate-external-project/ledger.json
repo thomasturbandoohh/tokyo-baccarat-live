@@ -1,0 +1,86 @@
+[
+ {
+  "capability": "code",
+  "source": "github thomasturbandoohh/bac-bo-tokyo@main (d0ed990)",
+  "outcome": "import as-is (same TanStack Start template)",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema",
+  "source": "supabase/sql/001_bacbo_tokyo.sql",
+  "outcome": "keep on owner's own Supabase (owner explicitly refused Lovable Cloud)",
+  "status": "accepted",
+  "next_action": "owner runs the SQL in their Supabase SQL Editor"
+ },
+ {
+  "capability": "records",
+  "source": "owner's Supabase",
+  "outcome": "stay in place, nothing to import",
+  "status": "accepted",
+  "next_action": "none"
+ },
+ {
+  "capability": "auth identities",
+  "source": "Supabase Auth (owner's project)",
+  "outcome": "stay in place (owner's explicit choice)",
+  "status": "accepted",
+  "next_action": "none"
+ },
+ {
+  "capability": "authorization",
+  "source": "RLS + user_roles + security definer functions in the SQL file",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": "SQL run twice on local Postgres + Supabase Auth; RLS and admin/worker functions exercised. Repeat on owner's project."
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "Supabase Storage bucket avatars",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "live check needs owner's Supabase"
+ },
+ {
+  "capability": "external providers",
+  "source": "LynxMetrics Bac Bo Live API",
+  "outcome": "preserve; key entered by admin in the API tab",
+  "status": "pending",
+  "next_action": "live check needs owner's key"
+ },
+ {
+  "capability": "public endpoints",
+  "source": "/api/public/robot-tick",
+  "outcome": "preserve",
+  "status": "verified",
+  "next_action": "401 without/with wrong secret, 200 with DB secret (local). Repeat on the Vercel domain."
+ },
+ {
+  "capability": "schedules",
+  "source": "pg_cron job bacbo-tokyo-tick every 10 s",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "live check needs owner's Supabase"
+ },
+ {
+  "capability": "secrets",
+  "source": "VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY (public)",
+  "outcome": "preserve",
+  "status": "pending",
+  "next_action": "owner provides values"
+ },
+ {
+  "capability": "cutover",
+  "source": "Vercel hosting",
+  "outcome": "preserve Vercel (owner's choice)",
+  "status": "pending",
+  "next_action": "Vercel-format build verified; owner deploys with the two env vars"
+ },
+ {
+  "capability": "verification",
+  "source": "src/test + browser",
+  "outcome": "tests and screen walkthrough",
+  "status": "verified",
+  "next_action": "13 unit tests + full browser walkthrough on local stack; live Supabase/LynxMetrics checks wait on owner"
+ }
+]
