@@ -33,7 +33,8 @@ use the editor.
 
 - **Backend is the owner's own Supabase project, deployed on Vercel.** Never enable Lovable Cloud. Why: the owner chose this hosting.
 - **No demo or mock mode.** Without `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` the app only shows the "Conexão pendente" notice. Why: the owner rejected a demo mode.
-- **Schema lives in `supabase/sql/*.sql`, pasted into the Supabase SQL Editor**, and must stay re-runnable. Why: the platform does not write `supabase/migrations/` here.
+- **Database changes are applied to the connected Supabase project with the migration tool, and `supabase/sql/001_bacbo_tokyo.sql` is updated in the same change** so it stays a complete, re-runnable install script. Why: the owner must be able to rebuild the database from one file.
+- **Profile photos live in the private `avatars` bucket; `profiles.avatar_url` stores the object path** and the backend seam turns it into a signed URL. Why: photos must not be readable without signing in.
 - **No Supabase Edge Functions.** Server logic is TanStack server code: `src/lib/*.functions.ts`, `src/lib/robot/*.server.ts` and `src/routes/api/public/robot-tick.ts`. Why: the platform blocks edge function folders on this stack.
 - **No server-side secrets.** The server uses only the publishable key; privileged work goes through `security definer` SQL functions guarded by the admin role or the worker secret stored in the database. Why: the owner configures nothing but two public env vars.
 - **All UI data access goes through `getBackend()` (`src/lib/backend/`)**, called only in the browser. Why: the session lives in the device, and one seam keeps Supabase calls out of components.

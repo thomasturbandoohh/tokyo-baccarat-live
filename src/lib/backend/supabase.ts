@@ -55,13 +55,15 @@ type Row = Record<string, unknown>;
 const str = (v: unknown, d = "") => (typeof v === "string" ? v : d);
 const num = (v: unknown) => (typeof v === "number" ? v : Number(v ?? 0) || 0);
 
-function toProfile(r: Row, admins: Set<string>): Profile {
+/** `avatar_url` guarda o caminho no bucket privado; `photos` troca o caminho por um link temporário. */
+function toProfile(r: Row, admins: Set<string>, photos: Map<string, string>): Profile {
   const id = str(r["id"]);
+  const photo = typeof r["avatar_url"] === "string" ? r["avatar_url"] : null;
   return {
     id,
     name: str(r["name"]),
     email: str(r["email"]),
-    avatarUrl: typeof r["avatar_url"] === "string" ? r["avatar_url"] : null,
+    avatarUrl: photo ? (photos.get(photo) ?? null) : null,
     status: str(r["status"], "pending") as AccountStatus,
     accessUntil: typeof r["access_until"] === "string" ? r["access_until"] : null,
     onboardingDone: r["onboarding_done"] === true,
@@ -97,6 +99,24 @@ export function createSupabaseBackend(url: string, key: string): Backend {
   };
 
   const origin = () => window.location.origin;
+
+  /** Links temporários (1 hora) para as fotos, que ficam num bucket privado. */
+  const signPhotos = async (rows: Row[]): Promise<Map<string, string>> => {
+    const out = new Map<string, string>();
+    const paths: string[] = [];
+    for (const r of rows) {
+      const v = r["avatar_url"];
+      if (typeof v !== "string" || v === "") continue;
+      if (/^https?:\/\//.test(v)) out.set(v, v);
+      else if (!paths.includes(v)) paths.push(v);
+    }
+    if (paths.length === 0) return out;
+    const { data } = await sb.storage.from("avatars").createSignedUrls(paths, 3600);
+    for (const item of data ?? []) {
+      if (item.path && item.signedUrl) out.set(item.path, item.signedUrl);
+    }
+    return out;
+  };
 
   return {
     async getUser() {
@@ -145,7 +165,7 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       if (error) throw new Error("Não foi possível carregar o seu perfil.");
       if (!data) return null;
       const admins = new Set((roles.data ?? []).map((r) => str((r as Row)["user_id"])));
-      return toProfile(data as Row, admins);
+      return toProfile(data as Row, admins, await signPhotos([data as Row]));
     },
 
     async updatePrefs(userId, patch) {
@@ -170,8 +190,7 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         .from("avatars")
         .upload(path, image, { contentType: "image/jpeg", upsert: true });
       fail(up.error, "Não foi possível enviar a foto.");
-      const { data } = sb.storage.from("avatars").getPublicUrl(path);
-      const { error } = await sb.from("profiles").update({ avatar_url: data.publicUrl }).eq("id", userId);
+      const { error } = await sb.from("profiles").update({ avatar_url: path }).eq("id", userId);
       fail(error, "Não foi possível salvar a foto.");
     },
 
@@ -264,7 +283,9 @@ export function createSupabaseBackend(url: string, key: string): Backend {
           adminIds(),
         ]);
         if (error) throw new Error("Não foi possível carregar os usuários.");
-        return (data ?? []).map((r) => toProfile(r as Row, admins));
+        const rows = (data ?? []) as Row[];
+        const photos = await signPhotos(rows);
+        return rows.map((r) => toProfile(r, admins, photos));
       },
       async setStatus(userId, status) {
         const { error } = await sb.rpc("admin_set_status", { _user: userId, _status: status });

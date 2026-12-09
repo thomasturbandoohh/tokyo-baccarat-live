@@ -559,12 +559,16 @@ end $$;
 -- 13. Fotos de perfil
 -- ---------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avatars', 'avatars', true, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
+values ('avatars', 'avatars', false, 2097152, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do nothing;
 
+-- Bucket privado: cada um vê a própria foto, o administrador vê todas (o app usa links temporários).
 drop policy if exists "avatars: leitura publica" on storage.objects;
-create policy "avatars: leitura publica" on storage.objects
-  for select using (bucket_id = 'avatars');
+drop policy if exists "avatars: ver a propria ou admin" on storage.objects;
+create policy "avatars: ver a propria ou admin" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'avatars'
+         and ((storage.foldername(name))[1] = auth.uid()::text or public.has_role(auth.uid(), 'admin')));
 
 drop policy if exists "avatars: enviar a propria" on storage.objects;
 create policy "avatars: enviar a propria" on storage.objects
