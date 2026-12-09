@@ -45,3 +45,4 @@ use the editor.
 - **Vercel needs no `NITRO_PRESET`**: outside the Lovable sandbox Nitro auto-detects Vercel. Why: verified by building with `VERCEL=1`; the sandbox always pins the Cloudflare preset.
 - **The chosen robot lives in `src/lib/chosen-robot.ts` (device storage) and is cleared on sign-out**; `/robos` redirects to it while it is available. Why: the owner wants the robot picked once per session.
 - **The history map size and ordering live in `src/lib/history.ts`**, tested in `src/test/history-map.test.ts`. Why: the "last N entries, newest pushes the oldest out" rule must stay testable.
+- **The scheduler address (`worker_config.worker_url`) is only ever set from a public origin, filtered by `publicSiteOrigin` (`src/lib/backend/site-origin.ts`)**; preview and local origins send null and the database keeps the saved one. Why: the Supabase scheduler gets 401 from the login-gated preview, which left the table "connecting" forever.

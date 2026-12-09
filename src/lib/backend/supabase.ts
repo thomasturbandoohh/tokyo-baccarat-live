@@ -1,7 +1,7 @@
 // Backend real: o projeto Supabase do dono da plataforma.
-import { publicSiteOrigin } from "./site-origin";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
+import { publicSiteOrigin } from "./site-origin";
 import { ROBOTS_WITH_TABLE } from "./types";
 
 import { testTableKey } from "@/lib/table.functions";
