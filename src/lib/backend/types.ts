@@ -77,6 +77,10 @@ export interface ApiStatus {
   last4: string | null;
   connected: boolean;
   lastError: string | null;
+  /** Já existe um endereço público do site para o agendador chamar. */
+  hasSite: boolean;
+  /** Mesa ligada, mas o agendador não está alcançando o site. */
+  stalled: boolean;
 }
 
 export type Topic = "profile" | "settings" | "robots" | "table" | "signals";

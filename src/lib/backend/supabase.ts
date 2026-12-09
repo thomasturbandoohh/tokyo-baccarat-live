@@ -1,4 +1,5 @@
 // Backend real: o projeto Supabase do dono da plataforma.
+import { publicSiteOrigin } from "./site-origin";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { ROBOTS_WITH_TABLE } from "./types";
@@ -342,6 +343,8 @@ export function createSupabaseBackend(url: string, key: string): Backend {
           last4: typeof r["last4"] === "string" ? r["last4"] : null,
           connected: r["connected"] === true,
           lastError: typeof r["last_error"] === "string" ? r["last_error"] : null,
+          hasSite: r["has_site"] === true,
+          stalled: r["stalled"] === true,
         };
       },
       async apiConnect(key) {
@@ -350,11 +353,11 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         if (!token) throw new Error("Sua sessão expirou. Entre de novo.");
         const test = await testTableKey({ data: { key, token } });
         if (!test.ok) throw new Error(test.message);
-        const { error } = await sb.rpc("admin_api_save", { _key: key, _url: origin() });
+        const { error } = await sb.rpc("admin_api_save", { _key: key, _url: publicSiteOrigin(origin()) });
         fail(error, "Não foi possível salvar a chave.");
       },
       async apiReconnect() {
-        const { error } = await sb.rpc("admin_api_reconnect", { _url: origin() });
+        const { error } = await sb.rpc("admin_api_reconnect", { _url: publicSiteOrigin(origin()) });
         fail(error, "Não foi possível reconectar.");
       },
       async apiDisable() {

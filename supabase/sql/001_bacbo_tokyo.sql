@@ -355,11 +355,16 @@ begin
     'connected', c.enabled and c.api_key is not null
                  and coalesce((select t.connected and t.updated_at > now() - interval '90 seconds'
                                from public.table_state t where t.robot = 'bacbo'), false),
-    'last_error', c.last_error
+    'last_error', c.last_error,
+    'has_site', c.worker_url is not null,
+    -- o agendador não está alcançando o site: ninguém pediu o estado no último minuto
+    'stalled', c.enabled and c.api_key is not null
+               and (c.worker_url is null or c.lock_until < now() - interval '60 seconds')
   );
 end $$;
 
 -- Salva a chave (já testada pelo servidor do site) e liga a mesa.
+-- _url nulo (painel aberto na pré-visualização) mantém o endereço público já guardado.
 create or replace function public.admin_api_save(_key text, _url text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
@@ -367,9 +372,10 @@ begin
   if _key is null or char_length(trim(_key)) < 8 or char_length(_key) > 300 then
     raise exception 'Chave inválida.';
   end if;
-  if _url !~ '^https?://[^/]+$' then raise exception 'Endereço do site inválido.'; end if;
+  if _url is not null and _url !~ '^https?://[^/]+$' then raise exception 'Endereço do site inválido.'; end if;
   update public.worker_config
-     set api_key = trim(_key), enabled = true, worker_url = _url, last_error = null, lock_until = now()
+     set api_key = trim(_key), enabled = true, worker_url = coalesce(_url, worker_url),
+         last_error = null, lock_until = now()
    where id = 1;
   perform public.kick_worker();
 end $$;
@@ -378,12 +384,12 @@ create or replace function public.admin_api_reconnect(_url text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   perform public._require_admin();
-  if _url !~ '^https?://[^/]+$' then raise exception 'Endereço do site inválido.'; end if;
+  if _url is not null and _url !~ '^https?://[^/]+$' then raise exception 'Endereço do site inválido.'; end if;
   if (select api_key from public.worker_config where id = 1) is null then
     raise exception 'Nenhuma chave cadastrada.';
   end if;
   update public.worker_config
-     set enabled = true, worker_url = _url, last_error = null, lock_until = now()
+     set enabled = true, worker_url = coalesce(_url, worker_url), last_error = null, lock_until = now()
    where id = 1;
   perform public.kick_worker();
 end $$;

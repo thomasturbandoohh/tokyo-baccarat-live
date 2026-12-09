@@ -303,7 +303,7 @@ export function ApiTab() {
     onSuccess: () => {
       setKey("");
       setChanging(false);
-      toast.success("Chave salva. Conectando à mesa…");
+      toast.success("Chave salva.");
       return refresh();
     },
     onError: oops,
@@ -311,7 +311,7 @@ export function ApiTab() {
   const reconnect = useMutation({
     mutationFn: () => getBackend().admin.apiReconnect(),
     onSuccess: () => {
-      toast.success("Reconectando à mesa…");
+      toast.success("Pedido de reconexão enviado.");
       return refresh();
     },
     onError: oops,
@@ -375,8 +375,12 @@ export function ApiTab() {
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           {s.connected
             ? "O robô está recebendo as rodadas ao vivo."
-            : s.enabled
-              ? (s.lastError ?? "Tentando falar com a mesa. Isso pode levar alguns segundos.")
+            : s.enabled && !s.hasSite
+              ? "A chave está salva, mas o robô só roda no site publicado. Abra este painel pelo endereço publicado e toque em Reconectar."
+              : s.enabled && s.stalled
+                ? "A chave está salva, mas o site publicado não está respondendo ao agendador. Abra este painel pelo endereço publicado e toque em Reconectar."
+                : s.enabled
+                  ? (s.lastError ?? "Tentando falar com a mesa. Isso pode levar alguns segundos.")
               : "A mesa está desligada. Os usuários veem “Mesa desconectada”."}
         </p>
       </Panel>
