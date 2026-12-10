@@ -27,15 +27,27 @@ function useSmooth(target: number, ms = 1400): number {
 
 type Tone = "player" | "banker" | "tie";
 
-const TONE: Record<Tone, { water: string; wave: string }> = {
-  player: { water: "bg-linear-to-t from-[#0a3d9e] to-[#1a6bff]", wave: "text-[#4d9aff]" },
-  banker: { water: "bg-linear-to-t from-[#8b1212] to-[#e02424]", wave: "text-[#ff6b6b]" },
-  tie: { water: "bg-linear-to-t from-[#9a6b00] to-[#e8b000]", wave: "text-[#f5d060]" },
+const TONE: Record<Tone, { water: string; wave: string; glow: string }> = {
+  player: {
+    water: "bg-linear-to-t from-[#0a3d9e] to-[#1a6bff]",
+    wave: "text-[#6eb0ff]",
+    glow: "bg-[#3d8bff]/40",
+  },
+  banker: {
+    water: "bg-linear-to-t from-[#8b1212] to-[#e02424]",
+    wave: "text-[#ff7a7a]",
+    glow: "bg-[#ff4040]/35",
+  },
+  tie: {
+    water: "bg-linear-to-t from-[#9a6b00] to-[#e8b000]",
+    wave: "text-[#f5d060]",
+    glow: "bg-[#e8b000]/35",
+  },
 };
 
 const WAVE = "M0 12 Q75 0 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 H0 Z";
 
-/** Onda suave só na base, como na referência. */
+/** Onda com blur suave (efeito cloudy) na superfície. */
 function Water({ tone, level, speed }: { tone: Tone; level: number; speed: number }) {
   const t = TONE[tone];
   return (
@@ -44,23 +56,31 @@ function Water({ tone, level, speed }: { tone: Tone; level: number; speed: numbe
       className="absolute inset-x-0 bottom-0 transition-[height] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
       style={{ height: `${level}%` }}
     >
+      <div className={cn("absolute inset-x-0 -top-6 h-10 blur-xl opacity-70", t.glow)} />
       <svg
         viewBox="0 0 1200 24"
         preserveAspectRatio="none"
-        className={cn("absolute bottom-[calc(100%-1px)] left-0 h-3.5 w-[200%] animate-wave-back opacity-50", t.wave)}
-        style={{ "--wave": `${speed * 1.5}s` } as React.CSSProperties}
+        className={cn(
+          "absolute bottom-[calc(100%-1px)] left-0 h-5 w-[200%] animate-wave-back opacity-40 blur-[3px]",
+          t.wave,
+        )}
+        style={{ "--wave": `${speed * 1.55}s` } as React.CSSProperties}
       >
         <path d={WAVE} fill="currentColor" />
       </svg>
       <svg
         viewBox="0 0 1200 24"
         preserveAspectRatio="none"
-        className={cn("absolute bottom-[calc(100%-1px)] left-0 h-2.5 w-[200%] animate-wave opacity-80", t.wave)}
+        className={cn(
+          "absolute bottom-[calc(100%-1px)] left-0 h-3 w-[200%] animate-wave opacity-70 blur-[1.5px]",
+          t.wave,
+        )}
         style={{ "--wave": `${speed}s` } as React.CSSProperties}
       >
         <path d={WAVE} fill="currentColor" />
       </svg>
       <div className={cn("absolute inset-0", t.water)} />
+      <div className="absolute inset-x-0 top-0 h-8 bg-linear-to-b from-white/10 to-transparent" />
     </div>
   );
 }
@@ -134,7 +154,6 @@ export function TableBars({
   player: number;
   banker: number;
   tie: number;
-  /** Só mostra os números enquanto a entrada está confirmada. */
   reveal?: boolean;
   pick?: "player" | "banker" | null;
   muted?: boolean;
@@ -150,7 +169,6 @@ export function TableBars({
     >
       <Side label="JOGADOR" pct={player} side="player" reveal={on} dimmed={on && pick === "banker"} />
       <Side label="CASA" pct={banker} side="banker" reveal={on} dimmed={on && pick === "player"} />
-      {/* Círculo EMPATE sobreposto no centro, como na referência */}
       <div className="absolute left-1/2 top-1/2 z-10 size-[6.75rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-background p-[5px] shadow-[0_6px_28px_oklch(0_0_0/45%)] sm:size-32">
         <div className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full border-[3px] border-[#1a1200]/90 bg-linear-to-b from-[#c99200] to-[#8a6400]">
           <Water tone="tie" level={tieLevel} speed={7} />
