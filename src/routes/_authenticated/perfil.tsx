@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Camera, ChevronRight, LogOut, ShieldCheck, Volume2 } from "lucide-react";
+import { Camera, ChevronRight, LogOut, ShieldCheck } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 
 import { ResponsibleFooter } from "@/components/Brand";
-import { Switch } from "@/components/ui/switch";
 import { useSession } from "@/hooks/use-session";
 import { getBackend } from "@/lib/backend";
 import { pageHead } from "@/lib/head";
@@ -37,23 +36,12 @@ function ProfilePage() {
     onError: fail,
   });
 
-  const prefs = useMutation({
-    mutationFn: async (patch: { soundEnabled?: boolean }) => {
-      if (!profile) return;
-      await getBackend().updatePrefs(profile.id, patch);
-    },
-    onSettled: refresh,
-    onError: fail,
-  });
-
   if (!profile) return null;
   const initials = profile.name
     .split(" ")
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() ?? "")
     .join("");
-  const pending = prefs.isPending ? prefs.variables : undefined;
-  const sound = pending?.soundEnabled ?? profile.soundEnabled;
 
   return (
     <div className="mx-auto max-w-md">
@@ -106,24 +94,10 @@ function ProfilePage() {
         </div>
       </section>
 
-      <section
-        className="glass mt-4 animate-rise divide-y divide-border rounded-3xl"
-        style={{ "--i": 2 } as React.CSSProperties}
-      >
-        <label className="flex cursor-pointer items-center gap-3.5 px-5 py-4">
-          <Volume2 className="size-5 text-muted-foreground" aria-hidden />
-          <span className="flex-1">
-            <span className="block text-sm font-semibold">Som</span>
-            <span className="block text-xs text-muted-foreground">Toque curto a cada resultado</span>
-          </span>
-          <Switch checked={sound} onCheckedChange={(v) => prefs.mutate({ soundEnabled: v })} aria-label="Som" />
-        </label>
-      </section>
-
       {profile.isAdmin && (
         <section
           className="glass mt-4 animate-rise rounded-3xl"
-          style={{ "--i": 3 } as React.CSSProperties}
+          style={{ "--i": 2 } as React.CSSProperties}
         >
           <Link to="/admin" className="press flex items-center gap-3.5 px-5 py-4">
             <ShieldCheck className="size-5 text-player" aria-hidden />
@@ -135,7 +109,7 @@ function ProfilePage() {
 
       <section
         className="glass mt-4 animate-rise rounded-3xl"
-        style={{ "--i": 4 } as React.CSSProperties}
+        style={{ "--i": 3 } as React.CSSProperties}
       >
         <button
           type="button"

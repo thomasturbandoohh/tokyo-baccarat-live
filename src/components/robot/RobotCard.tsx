@@ -218,12 +218,6 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
 
       {phase === "waiting" && (
         <Idle emoji="⏳" title="Aguarde o resultado da mesa…">
-          {side && (
-            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              Entrada no <span className={cn("font-bold", side.text)}>{side.name}</span>
-              {signal?.gale === 1 ? " · G1" : ""}
-            </p>
-          )}
           <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
