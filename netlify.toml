@@ -1,0 +1,7 @@
+[build]
+publish = "dist/client"
+
+[build.environment]
+# The Supabase project URL is intentionally public and is compiled into the browser client.
+# Prevent the deployment scanner from treating this public endpoint as a leaked secret.
+SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL"
