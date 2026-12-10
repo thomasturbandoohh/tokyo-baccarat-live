@@ -1,46 +1,22 @@
 import { cn } from "@/lib/utils";
+import tokyoLogo from "@/assets/tokyo-logo.png";
 
-const LETTERS = ["B", "A", "C", "B", "O"];
-
-/** Título "BACBO" espaçado com a linha "• TOKYO" em azul, amarelo e vermelho. */
+/** Marca oficial da plataforma. */
 export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
-  const title = size === "lg" ? "text-5xl" : size === "md" ? "text-4xl" : "text-xl";
+  const dimensions =
+    size === "lg" ? "h-16 w-52" : size === "md" ? "h-12 w-40" : "h-8 w-28";
   return (
-    <div className={cn("inline-flex flex-col items-center", className)}>
-      <span
-        className={cn(
-          "font-display font-extrabold leading-none tracking-[0.32em] text-foreground",
-          title,
-        )}
-        style={{ marginRight: "-0.32em" }}
-      >
-        BACBO
-      </span>
-      <LiveLine small={size === "sm"} />
+    <div className={cn("inline-flex items-center justify-center overflow-hidden rounded-sm bg-black", dimensions, className)}>
+      <img
+        src={tokyoLogo}
+        alt="Tokyo"
+        className="h-full w-full scale-[1.02] object-cover object-[center_52%]"
+      />
     </div>
   );
 }
 
-function LiveLine({ small, animated }: { small?: boolean; animated?: boolean }) {
-  return (
-    <div className={cn("flex w-full items-center gap-2", small ? "mt-1.5" : "mt-3")}>
-      <span className="h-[2px] flex-1 overflow-hidden rounded-full bg-foreground/10">
-        <span className={cn("line-live block h-full w-full", animated && "animate-fill-line")} />
-      </span>
-      <span
-        className={cn(
-          "flex items-center gap-1.5 font-display font-semibold tracking-[0.3em] text-muted-foreground",
-          small ? "text-[9px]" : "text-[11px]",
-        )}
-      >
-        <span className="size-1.5 animate-blink rounded-full bg-banker" />
-        TOKYO
-      </span>
-    </div>
-  );
-}
-
-/** Tela cheia: o "BACBO" se monta letra por letra e a linha "• TOKYO" se preenche. */
+/** Tela cheia de abertura do robô. */
 export function BrandLoader() {
   return (
     <div
@@ -50,25 +26,10 @@ export function BrandLoader() {
       data-testid="robot-loader"
     >
       <div className="inline-flex flex-col items-center">
-        <div className="flex font-display text-5xl font-extrabold leading-none sm:text-6xl">
-          {LETTERS.map((l, i) =>
-            l === "" ? (
-              <span key={i} className="w-[0.5em]" />
-            ) : (
-              <span
-                key={i}
-                className="animate-letter px-[0.14em]"
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                {l}
-              </span>
-            ),
-          )}
-        </div>
-        <LiveLine animated />
+        <Brand size="lg" className="animate-rise" />
         <p
           className="mt-6 animate-rise text-xs tracking-[0.25em] text-muted-foreground"
-          style={{ "--i": 12 } as React.CSSProperties}
+          style={{ "--i": 1 } as React.CSSProperties}
         >
           CONECTANDO À MESA
         </p>
