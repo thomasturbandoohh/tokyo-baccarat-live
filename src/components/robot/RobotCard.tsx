@@ -35,9 +35,6 @@ function GlideBar({ className }: { className?: string }) {
       <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/8">
         <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/80 to-transparent" />
       </div>
-      <div className="absolute inset-0 overflow-hidden rounded-full opacity-50 blur-[4px]">
-        <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/70 to-transparent" />
-      </div>
     </div>
   );
 }
@@ -68,7 +65,7 @@ function Idle({ emoji, title, children }: { emoji: string; title: string; childr
   );
 }
 
-/** Bolinha do lado da entrada: só a bolinha com um brilho suave, sem anéis em volta. */
+/** Bolinha do lado da entrada: só a bolinha com um brilho suave. */
 function Orb({ side }: { side: (typeof SIDE)[keyof typeof SIDE] }) {
   return (
     <div className="relative mx-auto flex size-20 animate-orb-pop items-center justify-center">
@@ -84,21 +81,63 @@ function Orb({ side }: { side: (typeof SIDE)[keyof typeof SIDE] }) {
 
 const CHIP = "rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap backdrop-blur-md";
 
+/** Barra de tempo local: não depende do relógio global (evita re-render a cada 250ms). */
+function BetTimer({ betUntil, barClass }: { betUntil: string; barClass: string }) {
+  const totalMs = useRef(0);
+  const [fraction, setFraction] = useState(1);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const until = Date.parse(betUntil);
+    const start = Date.now();
+    totalMs.current = Math.max(1000, until - start);
+
+    const tick = () => {
+      const left = until - Date.now();
+      setFraction(Math.max(0, Math.min(1, left / totalMs.current)));
+      setSeconds(Math.max(0, Math.ceil(left / 1000)));
+    };
+    tick();
+    const id = window.setInterval(tick, 200);
+    return () => window.clearInterval(id);
+  }, [betUntil]);
+
+  return (
+    <>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <span className={cn(CHIP, "border-foreground/15 bg-foreground/8 tabular-nums")}>
+          Aposte em até {seconds}s
+        </span>
+        <span className={cn(CHIP, "flex items-center gap-1.5 border-tie/35 bg-tie/12 text-tie")}>
+          Proteção no empate <Emoji char="🟡" size={15} />
+        </span>
+      </div>
+
+      <div
+        className="relative mx-auto mt-6 h-1.5 w-full max-w-48"
+        role="progressbar"
+        aria-label="Tempo para apostar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(fraction * 100)}
+      >
+        <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/10">
+          <div
+            className={cn("h-full origin-left rounded-full transition-transform duration-200 ease-linear", barClass)}
+            style={{ transform: `scaleX(${fraction})` }}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
 export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal | null; now: number }) {
-  // Tempo total da barra de aposta: fixado quando a entrada aparece.
-  const total = useRef<{ key: string; ms: number } | null>(null);
   const side = signal ? SIDE[signal.side] : null;
   const isEntry = phase === "entry" && !!signal && !!side;
 
-  let fraction = 0;
-  let seconds = 0;
-  if (isEntry && signal) {
-    const until = Date.parse(signal.betUntil);
-    const key = `${signal.id}:${signal.gale}`;
-    if (total.current?.key !== key) total.current = { key, ms: Math.max(1000, until - now) };
-    fraction = Math.max(0, Math.min(1, (until - now) / total.current.ms));
-    seconds = Math.max(0, Math.ceil((until - now) / 1000));
-  }
+  // now só usado fora da entrada (phaseOf já rodou no pai); evita dependência contínua aqui
+  void now;
 
   return (
     <section
@@ -136,41 +175,18 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
       {isEntry && signal && side && (
         <div key={`${signal.id}:${signal.gale}`} className="relative px-5 pb-7 pt-8 text-center">
           <Orb side={side} />
-          <p
-            className="mt-6 animate-blur-in text-[11px] font-bold uppercase tracking-[0.34em] text-muted-foreground"
-            style={{ "--i": 2 } as React.CSSProperties}
-          >
+          <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.34em] text-muted-foreground">
             {signal.gale === 1 ? "G1 · Repita a entrada" : "Entrada confirmada"}
           </p>
           <p
             className={cn("mt-2 font-display text-[2.9rem] font-extrabold leading-none tracking-tight", side.text)}
             style={{ textShadow: `0 0 34px color-mix(in oklab, ${side.glow} 28%, transparent)` }}
-            aria-label={side.color}
           >
-            {side.color.split("").map((ch, i) => (
-              <span
-                key={i}
-                aria-hidden
-                className="inline-block animate-blur-in"
-                style={{ "--i": 3 + i * 0.6 } as React.CSSProperties}
-              >
-                {ch}
-              </span>
-            ))}
+            {side.color}
           </p>
-          <p
-            className="mt-2 animate-blur-in text-sm font-semibold text-foreground/80"
-            style={{ "--i": 8 } as React.CSSProperties}
-          >
-            {side.bet}
-          </p>
+          <p className="mt-2 text-sm font-semibold text-foreground/80">{side.bet}</p>
 
-          {/* etapas: entrada e G1 */}
-          <div
-            className="mt-4 flex animate-blur-in justify-center gap-2"
-            style={{ "--i": 9 } as React.CSSProperties}
-            aria-hidden
-          >
+          <div className="mt-4 flex justify-center gap-2" aria-hidden>
             {[0, 1].map((step) => (
               <span
                 key={step}
@@ -179,40 +195,7 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
             ))}
           </div>
 
-          <div
-            className="mt-5 flex animate-blur-in flex-wrap items-center justify-center gap-2"
-            style={{ "--i": 10 } as React.CSSProperties}
-          >
-            <span className={cn(CHIP, "border-foreground/15 bg-foreground/8 tabular-nums")}>
-              Aposte em até {seconds}s
-            </span>
-            <span className={cn(CHIP, "flex items-center gap-1.5 border-tie/35 bg-tie/12 text-tie")}>
-              Proteção no empate <Emoji char="🟡" size={15} />
-            </span>
-          </div>
-
-          <div
-            className="relative mx-auto mt-6 h-1.5 w-full max-w-48 animate-blur-in"
-            style={{ "--i": 11 } as React.CSSProperties}
-            role="progressbar"
-            aria-label="Tempo para apostar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(fraction * 100)}
-          >
-            <div className="absolute inset-0 overflow-hidden rounded-full opacity-60 blur-[5px]" aria-hidden>
-              <div
-                className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-linear", side.bar)}
-                style={{ transform: `scaleX(${fraction})` }}
-              />
-            </div>
-            <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/10">
-              <div
-                className={cn("h-full origin-left rounded-full transition-transform duration-300 ease-linear", side.bar)}
-                style={{ transform: `scaleX(${fraction})` }}
-              />
-            </div>
-          </div>
+          <BetTimer betUntil={signal.betUntil} barClass={side.bar} />
         </div>
       )}
 

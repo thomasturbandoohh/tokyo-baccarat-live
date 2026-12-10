@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 import { getBackend } from "@/lib/backend";
 
-/** Hora atual no relógio do servidor, atualizada várias vezes por segundo. */
-export function useServerNow(intervalMs = 250): number {
+/** Hora atual no relógio do servidor. Intervalo padrão 1s para não travar a UI. */
+export function useServerNow(intervalMs = 1000): number {
   const { data: offset = 0 } = useQuery({
     queryKey: ["clock-offset"],
     queryFn: () => getBackend().clockOffset(),

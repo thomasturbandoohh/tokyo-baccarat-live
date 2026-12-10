@@ -49,7 +49,8 @@ function announce(signal: Signal): void {
 
 function Dashboard() {
   const { slug } = Route.useParams();
-  const now = useServerNow();
+  // 1s: suficiente para fases; a barra de aposta tem relógio próprio no card
+  const now = useServerNow(1000);
 
   const robots = useQuery({ queryKey: ["robots"], queryFn: () => getBackend().listRobots(), refetchInterval: 30_000 });
   const table = useQuery({
@@ -76,17 +77,14 @@ function Dashboard() {
     if (!signal.isSuccess) return;
     const prev = seen.current;
     seen.current = current ? { id: current.id, status: current.status } : null;
-    // Sinal novo que chegou com a tela aberta: marca a hora em que apareceu aqui.
     if (loadedOnce.current && current && current.status === "pending" && prev?.id !== current.id) {
       setArrival({ id: current.id, at: nowRef.current });
     }
     loadedOnce.current = true;
-    // Só avisa mudanças vistas ao vivo, nunca o que já estava fechado ao abrir a tela.
     if (prev && current && prev.id === current.id && prev.status !== current.status) announce(current);
   }, [current, signal.isSuccess]);
 
   const robot = robots.data?.find((r) => r.slug === slug);
-  // Quem está no dashboard já escolheu: a escolha fica guardada até sair da conta.
   const known = robots.isSuccess ? !!robot : null;
   useEffect(() => {
     if (known === true) setChosenRobot(slug);
@@ -117,7 +115,6 @@ function Dashboard() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-md flex-col">
-      {/* Logo mais baixa + nome do robô e status */}
       <header className="flex animate-rise flex-col items-center gap-3 pt-8">
         <Brand size="md" className="rounded-xl shadow-[0_0_28px_oklch(0.75_0.12_85/18%)]" />
 
@@ -152,7 +149,7 @@ function Dashboard() {
       <div className="flex flex-1 flex-col justify-center pb-2 pt-6">
         {loading ? (
           <div className="space-y-4" aria-busy="true">
-            <div className="skeleton h-44 sm:h-52" />
+            <div className="skeleton h-40 sm:h-48" />
             <div className="skeleton h-64" />
           </div>
         ) : (
