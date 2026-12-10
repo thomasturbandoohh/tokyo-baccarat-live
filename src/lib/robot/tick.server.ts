@@ -66,7 +66,7 @@ const toDbOp = (op: Op) => {
   return op;
 };
 
-const WAIT_SECONDS = 7;
+const WAIT_SECONDS = 5;
 const MIN_HISTORY = 150;
 const MISSED_GAP_MS = 45_000;
 const LIVE_MS = 20_000;

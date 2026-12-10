@@ -120,17 +120,23 @@ function ProfilePage() {
         </label>
       </section>
 
-      <section
-        className="glass mt-4 animate-rise divide-y divide-border rounded-3xl"
-        style={{ "--i": 3 } as React.CSSProperties}
-      >
-        {profile.isAdmin && (
+      {profile.isAdmin && (
+        <section
+          className="glass mt-4 animate-rise rounded-3xl"
+          style={{ "--i": 3 } as React.CSSProperties}
+        >
           <Link to="/admin" className="press flex items-center gap-3.5 px-5 py-4">
             <ShieldCheck className="size-5 text-player" aria-hidden />
             <span className="flex-1 text-sm font-semibold">Painel do administrador</span>
             <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
           </Link>
-        )}
+        </section>
+      )}
+
+      <section
+        className="glass mt-4 animate-rise rounded-3xl"
+        style={{ "--i": 4 } as React.CSSProperties}
+      >
         <button
           type="button"
           onClick={() => void signOut()}

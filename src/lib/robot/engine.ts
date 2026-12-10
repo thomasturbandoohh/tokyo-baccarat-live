@@ -33,11 +33,11 @@ export const ENGINE = {
   prior: 0.78,
   priorWeight: 4,
   /** Quantas vezes o padrão precisa ter aparecido para valer. */
-  minSamples: 6,
+  minSamples: 5,
   /** Nota mínima (0-100) para sair uma entrada. */
-  minScore: 86,
+  minScore: 82,
   /** Um padrão contrário com essa nota ou mais cancela a entrada. */
-  conflictScore: 80,
+  conflictScore: 78,
   /** Rodadas mínimas no histórico antes de analisar. */
   minHistory: 40,
   /** Rodadas usadas nas barras Jogador / Empate / Casa. */
@@ -287,7 +287,7 @@ export function randomRound(id: string, settledAt: string, rnd: () => number = M
 /** Tempos do card (ms). */
 export const TIMING = {
   /** "Entrando…" antes de confirmar a entrada. */
-  entering: 3000,
+  entering: 2500,
   /** Tempo mínimo de barra de aposta que sobra depois do "Entrando…". */
   minBetShown: 4000,
   /** Janela do sinal contada a partir do fim da rodada anterior. */

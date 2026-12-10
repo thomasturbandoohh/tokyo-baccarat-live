@@ -39,7 +39,7 @@ export interface ProcessInput {
   now: number;
 }
 
-const LOSS_PAUSE_MS = 60_000;
+const LOSS_PAUSE_MS = 25_000;
 
 export function processRound(input: ProcessInput): {
   ops: Op[];

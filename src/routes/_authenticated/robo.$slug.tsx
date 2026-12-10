@@ -55,12 +55,12 @@ function Dashboard() {
   const table = useQuery({
     queryKey: ["table", slug],
     queryFn: () => getBackend().getTableState(slug),
-    refetchInterval: 8000,
+    refetchInterval: 4000,
   });
   const signal = useQuery({
     queryKey: ["signal", slug],
     queryFn: () => getBackend().getLatestSignal(slug),
-    refetchInterval: 2500,
+    refetchInterval: 1500,
   });
   useLiveTopic("robots", ["robots"]);
   useLiveTopic("table", ["table", slug]);
@@ -117,8 +117,8 @@ function Dashboard() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-md flex-col">
-      {/* Logo centralizada + nome do robô e status */}
-      <header className="flex animate-rise flex-col items-center gap-4 pt-1">
+      {/* Logo mais baixa + nome do robô e status */}
+      <header className="flex animate-rise flex-col items-center gap-3 pt-8">
         <Brand size="md" className="rounded-xl shadow-[0_0_28px_oklch(0.75_0.12_85/18%)]" />
 
         <div className="flex w-full items-center justify-between gap-3">
@@ -149,8 +149,7 @@ function Dashboard() {
         </div>
       </header>
 
-      {/* Cards um pouco mais abaixo para a logo respirar e ficar centralizada */}
-      <div className="flex flex-1 flex-col justify-center pb-2 pt-10">
+      <div className="flex flex-1 flex-col justify-center pb-2 pt-6">
         {loading ? (
           <div className="space-y-4" aria-busy="true">
             <div className="skeleton h-44 sm:h-52" />
