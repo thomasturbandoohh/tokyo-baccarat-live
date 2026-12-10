@@ -9,7 +9,7 @@ const ANALYZING = ["Analisando a mesa…", "Analisando padrões…", "Analisando
 
 const SIDE = {
   player: {
-    color: "AZUL",
+    color: "PLAYER",
     name: "Azul",
     bet: "Aposte no Jogador",
     text: "text-player",
@@ -18,7 +18,7 @@ const SIDE = {
     glow: "var(--player)",
   },
   banker: {
-    color: "VERMELHO",
+    color: "BANKER",
     name: "Vermelho",
     bet: "Aposte na Casa",
     text: "text-banker",
