@@ -105,8 +105,7 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
       aria-live="polite"
       data-testid="robot-card"
       data-phase={phase}
-      className={cn("glass relative overflow-hidden rounded-[2rem]", isEntry && "animate-glow")}
-      style={side ? ({ "--glow": side.glow } as React.CSSProperties) : undefined}
+      className="glass relative overflow-hidden rounded-[2rem]"
     >
       {phase === "off" && (
         <Idle emoji="😴" title="Robô desligado">

@@ -80,14 +80,12 @@ function Side({
   pct,
   side,
   reveal,
-  picked,
   dimmed,
 }: {
   label: string;
   pct: number;
   side: "player" | "banker";
   reveal: boolean;
-  picked: boolean;
   dimmed: boolean;
 }) {
   const shown = useSmooth(reveal ? pct : 0);
@@ -102,10 +100,6 @@ function Side({
           ? "bg-linear-to-b from-player-deep/85 to-player-deep/35"
           : "bg-linear-to-b from-banker-deep/85 to-banker-deep/35",
         "shadow-[inset_0_1px_0_0_oklch(1_0_0/12%)]",
-        picked &&
-          (player
-            ? "shadow-[inset_0_1px_0_0_oklch(1_0_0/16%),0_0_30px_-12px_var(--player)]"
-            : "shadow-[inset_0_1px_0_0_oklch(1_0_0/16%),0_0_30px_-12px_var(--banker)]"),
         dimmed && "opacity-55 saturate-75",
       )}
     >
@@ -160,8 +154,8 @@ export function TableBars({
       data-reveal={on}
       className={cn("relative flex items-center gap-1.5 transition-[opacity,filter] duration-700", muted && "opacity-50 saturate-50")}
     >
-      <Side label="JOGADOR" pct={player} side="player" reveal={on} picked={on && pick === "player"} dimmed={on && pick === "banker"} />
-      <Side label="CASA" pct={banker} side="banker" reveal={on} picked={on && pick === "banker"} dimmed={on && pick === "player"} />
+      <Side label="JOGADOR" pct={player} side="player" reveal={on} dimmed={on && pick === "banker"} />
+      <Side label="CASA" pct={banker} side="banker" reveal={on} dimmed={on && pick === "player"} />
       <div className="absolute left-1/2 top-1/2 size-28 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background p-1.5 sm:size-32">
         <div className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full border border-tie/60 bg-linear-to-b from-tie-deep to-tie-deep/50 shadow-[inset_0_1px_0_0_oklch(1_0_0/18%)]">
           <Water tone="tie" level={tieLevel} speed={6} />

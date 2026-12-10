@@ -88,17 +88,6 @@ export function PopupHost() {
               />
             )}
           </div>
-          <div className="relative h-[2px] w-full bg-foreground/6">
-            <div
-              className={cn("h-full animate-drain rounded-full", tone.line)}
-              style={{ "--drain": `${VISIBLE_MS}ms` } as React.CSSProperties}
-            />
-            <div
-              aria-hidden
-              className={cn("absolute inset-0 animate-drain opacity-50 blur-[4px]", tone.line)}
-              style={{ "--drain": `${VISIBLE_MS}ms` } as React.CSSProperties}
-            />
-          </div>
         </div>
       )}
     </div>
