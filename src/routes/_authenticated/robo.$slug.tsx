@@ -1,14 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Brand, ResponsibleFooter } from "@/components/Brand";
+import { LiveRound } from "@/components/robot/LiveRound";
 import { RobotCard } from "@/components/robot/RobotCard";
+import { SessionStats } from "@/components/robot/SessionStats";
 import { TableBars } from "@/components/robot/TableBars";
 import { useServerNow } from "@/hooks/use-clock";
 import { useLiveTopic } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
 import { clearChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
+import { isWin } from "@/lib/robot/engine";
 import { pageHead } from "@/lib/head";
 import { showPopup } from "@/lib/popups";
 import { phaseOf } from "@/lib/robot/phase";
@@ -19,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/robo/$slug")({
   component: Dashboard,
 });
 
-const SIDE_TEXT = { player: "AZUL", banker: "VERMELHO" } as const;
+const SIDE_TEXT = { player: "PLAYER", banker: "BANKER" } as const;
 
 /** Popup do resultado quando o sinal aberto muda de estado. */
 function announce(signal: Signal): void {
@@ -27,29 +30,67 @@ function announce(signal: Signal): void {
   const base = { side: signal.side } as const;
   switch (signal.status) {
     case "win":
-      return showPopup({ ...base, emoji: "✅", title: "GREEN", description: `A entrada bateu no ${side}`, tone: "win" });
+      return showPopup({
+        ...base,
+        emoji: "✅",
+        title: "GREEN DE PRIMEIRA",
+        description: `Entrada no ${side} bateu`,
+        tone: "win",
+      });
     case "win_g1":
-      return showPopup({ ...base, emoji: "✅", title: "GREEN no G1", description: `A entrada bateu no ${side}`, tone: "win" });
+      return showPopup({
+        ...base,
+        emoji: "🔥",
+        title: "GREEN NO GALE",
+        description: `O gale no ${side} bateu`,
+        tone: "win",
+      });
     case "win_tie":
-      return showPopup({ emoji: "🟡", title: "GREEN no Empate", description: "A proteção do empate pagou", tone: "tie" });
+      return showPopup({
+        emoji: "🟡",
+        title: "GREEN NO EMPATE",
+        description: "A proteção do empate pagou",
+        tone: "tie",
+      });
     case "g1":
       return showPopup({
         ...base,
         emoji: "⚠️",
-        title: "Faça o G1",
+        title: "FAÇA O GALE",
         description: `Não bateu de primeira. Entre de novo no ${side}`,
         tone: "gale",
       });
     case "loss":
-      return showPopup({ ...base, emoji: "❌", title: "RED", description: "A entrada não bateu", tone: "loss" });
+      return showPopup({
+        ...base,
+        emoji: "❌",
+        title: "RED",
+        description: "A entrada não bateu",
+        tone: "loss",
+      });
     default:
       return;
   }
 }
 
+function sessionStats(signals: Signal[]) {
+  const closed = signals.filter((s) => s.status !== "pending" && s.status !== "g1");
+  let greens = 0;
+  let reds = 0;
+  for (const s of closed) {
+    if (isWin(s.status)) greens += 1;
+    else if (s.status === "loss") reds += 1;
+  }
+  let streak = 0;
+  for (const s of closed) {
+    if (isWin(s.status)) streak += 1;
+    else break;
+  }
+  return { greens, reds, streak };
+}
+
 function Dashboard() {
   const { slug } = Route.useParams();
-  // 1s: suficiente para fases; a barra de aposta tem relógio próprio no card
   const now = useServerNow(1000);
 
   const robots = useQuery({ queryKey: ["robots"], queryFn: () => getBackend().listRobots(), refetchInterval: 30_000 });
@@ -63,9 +104,15 @@ function Dashboard() {
     queryFn: () => getBackend().getLatestSignal(slug),
     refetchInterval: 1500,
   });
+  const history = useQuery({
+    queryKey: ["signals-history", slug],
+    queryFn: () => getBackend().listSignals(slug, 80),
+    refetchInterval: 8000,
+  });
   useLiveTopic("robots", ["robots"]);
   useLiveTopic("table", ["table", slug]);
   useLiveTopic("signals", ["signal", slug]);
+  useLiveTopic("signals", ["signals-history", slug]);
 
   const current = signal.data ?? null;
   const seen = useRef<{ id: string; status: Signal["status"] } | null>(null);
@@ -92,6 +139,8 @@ function Dashboard() {
   }, [known, slug]);
   const loading = robots.isPending || table.isPending || signal.isPending;
 
+  const stats = useMemo(() => sessionStats(history.data ?? []), [history.data]);
+
   if (robots.isSuccess && !robot) {
     return (
       <div className="glass mt-10 rounded-3xl p-8 text-center">
@@ -116,7 +165,7 @@ function Dashboard() {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-md flex-col">
       <header className="flex animate-rise flex-col items-center gap-3 pt-8">
-        <Brand size="md" className="rounded-xl shadow-[0_0_28px_oklch(0.75_0.12_85/18%)]" />
+        <Brand size="md" />
 
         <div className="flex w-full items-center justify-between gap-3">
           <div className="min-w-0">
@@ -146,14 +195,19 @@ function Dashboard() {
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col justify-center pb-2 pt-6">
+      <div className="flex flex-1 flex-col justify-center pb-2 pt-5">
         {loading ? (
-          <div className="space-y-4" aria-busy="true">
-            <div className="skeleton h-40 sm:h-48" />
-            <div className="skeleton h-64" />
+          <div className="space-y-3" aria-busy="true">
+            <div className="skeleton h-16" />
+            <div className="skeleton h-40" />
+            <div className="skeleton h-28" />
+            <div className="skeleton h-56" />
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
+            <div className="animate-rise" style={{ "--i": 0 } as React.CSSProperties}>
+              <SessionStats greens={stats.greens} reds={stats.reds} streak={stats.streak} />
+            </div>
             <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
               <TableBars
                 player={t?.playerPct ?? 0}
@@ -165,6 +219,9 @@ function Dashboard() {
               />
             </div>
             <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
+              <LiveRound online={online} />
+            </div>
+            <div className="animate-rise" style={{ "--i": 3 } as React.CSSProperties}>
               <RobotCard phase={phase} signal={current} now={now} />
             </div>
           </div>
