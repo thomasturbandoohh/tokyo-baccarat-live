@@ -136,11 +136,6 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
 
       {isEntry && signal && side && (
         <div key={`${signal.id}:${signal.gale}`} className="relative px-5 pb-7 pt-8 text-center">
-          {/* reflexo que atravessa o vidro quando a entrada chega */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/8 to-transparent blur-md"
-          />
           <Orb side={side} />
           <p
             className="mt-6 animate-blur-in text-[11px] font-bold uppercase tracking-[0.34em] text-muted-foreground"
