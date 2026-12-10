@@ -68,26 +68,16 @@ function Idle({ emoji, title, children }: { emoji: string; title: string; childr
   );
 }
 
-/** Bolinha do lado da entrada, com anel de vidro e ondas de choque. */
+/** Bolinha do lado da entrada: só a bolinha com um brilho suave, sem anéis em volta. */
 function Orb({ side }: { side: (typeof SIDE)[keyof typeof SIDE] }) {
   return (
-    <div className="relative mx-auto flex size-24 animate-orb-pop items-center justify-center">
-      {[0, 1, 2].map((i) => (
-        <span
-          key={i}
-          aria-hidden
-          className="absolute inset-3 animate-shock rounded-full border opacity-50"
-          style={{ "--i": i, borderColor: side.glow } as React.CSSProperties}
-        />
-      ))}
+    <div className="relative mx-auto flex size-20 animate-orb-pop items-center justify-center">
       <span
         aria-hidden
-        className="absolute inset-3 rounded-full opacity-30 blur-xl"
+        className="absolute inset-2 rounded-full opacity-30 blur-xl"
         style={{ background: side.glow }}
       />
-      <span className="glass relative flex size-24 items-center justify-center rounded-full">
-        <span className={cn("size-12 rounded-full shadow-[inset_0_-6px_10px_oklch(0_0_0/35%)]", side.orb)} />
-      </span>
+      <span className={cn("relative size-14 rounded-full shadow-[inset_0_-6px_10px_oklch(0_0_0/35%)]", side.orb)} />
     </div>
   );
 }

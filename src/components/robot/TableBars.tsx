@@ -118,14 +118,6 @@ function Side({
         )}
       >
         <div className={cn("flex flex-col items-center", NUMBER, reveal ? NUMBER_ON : NUMBER_OFF)} aria-hidden={!reveal}>
-          <span
-            className={cn(
-              "mb-1.5 rounded-full border border-foreground/30 bg-foreground/15 px-2 py-0.5 text-[9px] font-bold tracking-[0.18em] backdrop-blur-md",
-              !picked && "invisible",
-            )}
-          >
-            APOSTE AQUI
-          </span>
           <span className="font-display text-4xl font-extrabold leading-none tabular-nums drop-shadow-lg sm:text-5xl">
             {shown}%
           </span>

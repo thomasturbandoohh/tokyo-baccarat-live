@@ -49,7 +49,7 @@ export function PopupHost() {
           key={popup.id}
           data-testid="popup"
           className={cn(
-            "glass pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-[1.6rem]",
+            "glass pointer-events-auto relative w-full max-w-[18.5rem] overflow-hidden rounded-[1.25rem]",
             leaving ? "animate-popup-out" : "animate-popup-in",
           )}
           style={{
@@ -59,36 +59,36 @@ export function PopupHost() {
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-background/30" />
           <span
             aria-hidden
-            className="pointer-events-none absolute -left-10 -top-10 size-32 rounded-full opacity-20 blur-2xl"
+            className="pointer-events-none absolute -left-8 -top-8 size-24 rounded-full opacity-20 blur-2xl"
             style={{ background: tone.aura }}
           />
           <span
             aria-hidden
             className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-shine bg-linear-to-r from-transparent via-foreground/8 to-transparent blur-md"
           />
-          <div className="relative flex items-center gap-3.5 px-4 py-4">
-            <div className="glass flex size-14 shrink-0 items-center justify-center rounded-2xl">
-              <Emoji char={popup.emoji} size={32} />
+          <div className="relative flex items-center gap-2.5 px-3 py-2.5">
+            <div className="glass flex size-10 shrink-0 items-center justify-center rounded-xl">
+              <Emoji char={popup.emoji} size={22} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className={cn("font-display text-lg font-extrabold uppercase leading-tight tracking-wide", tone.title)}>
+              <p className={cn("font-display text-sm font-extrabold uppercase leading-tight tracking-wide", tone.title)}>
                 {popup.title}
               </p>
-              <p className="mt-1 text-[13.5px] leading-snug text-foreground/80">
-                <EmojiText text={popup.description} size={14} />
+              <p className="mt-0.5 text-xs leading-snug text-foreground/80">
+                <EmojiText text={popup.description} size={12} />
               </p>
             </div>
             {popup.side && (
               <span
                 aria-hidden
                 className={cn(
-                  "size-9 shrink-0 animate-orb-pop rounded-full shadow-[inset_0_-5px_8px_oklch(0_0_0/35%),0_0_18px_-2px_oklch(1_0_0/25%)]",
+                  "size-6 shrink-0 animate-orb-pop rounded-full shadow-[inset_0_-5px_8px_oklch(0_0_0/35%),0_0_18px_-2px_oklch(1_0_0/25%)]",
                   ORB[popup.side],
                 )}
               />
             )}
           </div>
-          <div className="relative h-[3px] w-full bg-foreground/6">
+          <div className="relative h-[2px] w-full bg-foreground/6">
             <div
               className={cn("h-full animate-drain rounded-full", tone.line)}
               style={{ "--drain": `${VISIBLE_MS}ms` } as React.CSSProperties}
