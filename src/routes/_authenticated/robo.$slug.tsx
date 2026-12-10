@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
-import { ResponsibleFooter } from "@/components/Brand";
+import { Brand, ResponsibleFooter } from "@/components/Brand";
 import { RobotCard } from "@/components/robot/RobotCard";
 import { TableBars } from "@/components/robot/TableBars";
 import { useServerNow } from "@/hooks/use-clock";
@@ -117,27 +117,40 @@ function Dashboard() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-md flex-col">
-      <header className="flex animate-rise items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-xl font-extrabold leading-tight tracking-tight">{robot?.name ?? "Robô"}</h1>
-          <p className="mt-0.5 text-[11px] font-semibold tracking-[0.26em] text-muted-foreground">
-            {robot?.provider.toUpperCase()}
-          </p>
+      {/* Logo centralizada + nome do robô e status */}
+      <header className="flex animate-rise flex-col items-center gap-4 pt-1">
+        <Brand size="md" className="rounded-xl shadow-[0_0_28px_oklch(0.75_0.12_85/18%)]" />
+
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-extrabold leading-tight tracking-tight">
+              {robot?.name ?? "Robô"}
+            </h1>
+            <p className="mt-0.5 text-[11px] font-semibold tracking-[0.26em] text-muted-foreground">
+              {robot?.provider.toUpperCase()}
+            </p>
+          </div>
+          {!loading && (
+            <span
+              className={cn(
+                "glass flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold",
+                online ? "text-success" : "text-muted-foreground",
+              )}
+            >
+              <span
+                className={cn(
+                  "size-1.5 rounded-full",
+                  online ? "animate-blink bg-success" : "bg-muted-foreground",
+                )}
+              />
+              {online ? "Ao vivo" : "Offline"}
+            </span>
+          )}
         </div>
-        {!loading && (
-          <span
-            className={cn(
-              "glass flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold",
-              online ? "text-success" : "text-muted-foreground",
-            )}
-          >
-            <span className={cn("size-1.5 rounded-full", online ? "animate-blink bg-success" : "bg-muted-foreground")} />
-            {online ? "Ao vivo" : "Offline"}
-          </span>
-        )}
       </header>
 
-      <div className="flex flex-1 flex-col justify-center py-6">
+      {/* Cards um pouco mais abaixo para a logo respirar e ficar centralizada */}
+      <div className="flex flex-1 flex-col justify-center pb-2 pt-10">
         {loading ? (
           <div className="space-y-4" aria-busy="true">
             <div className="skeleton h-44 sm:h-52" />
