@@ -1,16 +1,16 @@
 import { cn } from "@/lib/utils";
 import tokyoLogo from "@/assets/tokyo-logo.png";
 
-/** Marca oficial da plataforma. */
+/** Marca oficial da plataforma — só a logo, sem fundo. */
 export function Brand({ size = "md", className }: { size?: "sm" | "md" | "lg"; className?: string }) {
   const dimensions =
     size === "lg" ? "h-16 w-52" : size === "md" ? "h-12 w-40" : "h-8 w-28";
   return (
-    <div className={cn("inline-flex items-center justify-center overflow-hidden rounded-sm bg-black", dimensions, className)}>
+    <div className={cn("inline-flex items-center justify-center", dimensions, className)}>
       <img
         src={tokyoLogo}
         alt="Tokyo"
-        className="h-full w-full scale-[1.02] object-cover object-[center_52%]"
+        className="h-full w-full object-contain object-center"
       />
     </div>
   );

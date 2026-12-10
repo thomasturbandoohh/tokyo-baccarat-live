@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, BarChart3, Bot, Unplug, Users, Wrench, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bot, Unplug, Users, Wrench, type LucideIcon } from "lucide-react";
 
-import { ApiTab, MaintenanceTab, RobotsTab, StatsTab, UsersTab } from "@/components/admin/tabs";
+import { ApiTab, MaintenanceTab, RobotsTab, UsersTab } from "@/components/admin/tabs";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,6 @@ const TABS: { key: string; label: string; icon: LucideIcon }[] = [
   { key: "usuarios", label: "Usuários", icon: Users },
   { key: "api", label: "API", icon: Unplug },
   { key: "robos", label: "Robôs", icon: Bot },
-  { key: "estatisticas", label: "Estatísticas", icon: BarChart3 },
   { key: "manutencao", label: "Manutenção", icon: Wrench },
 ];
 
@@ -81,7 +80,6 @@ function AdminPage() {
         {active === "usuarios" && <UsersTab />}
         {active === "api" && <ApiTab />}
         {active === "robos" && <RobotsTab />}
-        {active === "estatisticas" && <StatsTab />}
         {active === "manutencao" && <MaintenanceTab />}
       </div>
     </>
