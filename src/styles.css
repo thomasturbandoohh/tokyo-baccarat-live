@@ -463,6 +463,100 @@
   animation: shine 1.3s cubic-bezier(0.3, 0, 0.2, 1) 150ms both;
 }
 
+/* ---------- Emojis 3D ---------- */
+@utility emoji-3d {
+  filter: drop-shadow(0 1px 1px oklch(0 0 0 / 35%));
+}
+@utility emoji-stage {
+  perspective: 240px;
+}
+@keyframes emoji-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateX(6deg) rotateY(-12deg) rotateZ(-2deg);
+  }
+  50% {
+    transform: translateY(-9%) rotateX(-4deg) rotateY(12deg) rotateZ(2deg);
+  }
+}
+@utility animate-emoji-float {
+  position: relative;
+  z-index: 1;
+  transform-style: preserve-3d;
+  will-change: transform;
+  filter: drop-shadow(0 calc(var(--emoji, 40px) * 0.08) calc(var(--emoji, 40px) * 0.1)
+      oklch(0 0 0 / 40%));
+  animation:
+    pop-3d 620ms cubic-bezier(0.2, 0.9, 0.25, 1.2) backwards,
+    emoji-float 4.2s cubic-bezier(0.45, 0, 0.55, 1) 620ms infinite;
+}
+@keyframes pop-3d {
+  from {
+    opacity: 0;
+    transform: translateY(18%) scale(0.6) rotateY(-50deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(6deg) rotateY(-12deg) rotateZ(-2deg);
+  }
+}
+@utility emoji-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -10%;
+  height: 12%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, oklch(0 0 0 / 55%), transparent);
+}
+@keyframes emoji-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleX(0.72);
+    opacity: 0.45;
+  }
+}
+@utility animate-emoji-shadow {
+  animation: emoji-shadow 4.2s cubic-bezier(0.45, 0, 0.55, 1) 620ms infinite;
+}
+
+/* Vidro líquido: realce que desliza entre as abas */
+@utility liquid-glass {
+  background:
+    radial-gradient(120% 90% at 30% 0%, oklch(1 0 0 / 22%), transparent 60%),
+    linear-gradient(180deg, oklch(1 0 0 / 14%), oklch(1 0 0 / 5%));
+  border: 1px solid oklch(1 0 0 / 18%);
+  backdrop-filter: blur(10px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 35%),
+    inset 0 -1px 0 0 oklch(1 0 0 / 8%),
+    inset 0 0 12px 0 oklch(1 0 0 / 6%),
+    0 8px 22px -10px oklch(0 0 0 / 70%);
+}
+@keyframes liquid {
+  0% {
+    transform: scale(0.86, 0.9);
+    opacity: 0.6;
+  }
+  45% {
+    transform: scale(1.08, 0.94);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(0.98, 1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@utility animate-liquid {
+  animation: liquid 560ms cubic-bezier(0.3, 0.8, 0.3, 1) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

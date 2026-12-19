@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { Brand, ResponsibleFooter } from "@/components/Brand";
+import { ResponsibleFooter } from "@/components/Brand";
 import { RobotCard } from "@/components/robot/RobotCard";
 import { SessionStats } from "@/components/robot/SessionStats";
 import { TableBars } from "@/components/robot/TableBars";
@@ -172,8 +172,6 @@ function Dashboard() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col">
       <header className="flex animate-rise flex-col items-center gap-3">
-        <Brand size="md" />
-
         <div className="flex w-full items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="truncate text-lg font-extrabold leading-tight tracking-tight">

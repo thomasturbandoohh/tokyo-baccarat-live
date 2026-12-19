@@ -26,14 +26,21 @@ function AdminPage() {
   const { profile } = useSession();
   const { aba } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const active = TABS.some((t) => t.key === aba) ? aba : "usuarios";
+  const active = TABS.some((t) => t.key === aba) ? aba! : "usuarios";
+  const index = Math.max(
+    0,
+    TABS.findIndex((t) => t.key === active),
+  );
 
   if (!profile?.isAdmin) {
     return (
       <div className="glass mt-10 rounded-3xl p-8 text-center">
         <h1 className="text-xl font-bold">Área restrita</h1>
         <p className="mt-2 text-sm text-muted-foreground">Só o administrador entra aqui.</p>
-        <Link to="/robos" className="mt-4 inline-block text-sm text-player underline underline-offset-4">
+        <Link
+          to="/robos"
+          className="mt-4 inline-block text-sm text-player underline underline-offset-4"
+        >
           Voltar para os robôs
         </Link>
       </div>
@@ -53,30 +60,45 @@ function AdminPage() {
         <h1 className="text-2xl font-bold">Painel admin</h1>
       </header>
 
-      <div className="no-scrollbar -mx-5 mt-5 overflow-x-auto px-5 pb-1" role="tablist" aria-label="Seções do painel">
-        <div className="flex w-max gap-2">
-          {TABS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={active === key}
-              onClick={() => void navigate({ to: ".", search: { aba: key }, replace: true })}
+      <nav
+        role="tablist"
+        aria-label="Seções do painel"
+        className="glass relative mx-auto mt-5 grid w-full max-w-md animate-rise grid-cols-4 rounded-[1.4rem] p-1.5"
+        style={{ "--i": 1 } as React.CSSProperties}
+      >
+        {/* Vidro líquido que desliza até a aba escolhida. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.36,0.5,1)]"
+          style={{ transform: `translateX(${index * 100}%)` }}
+        >
+          <span key={active} className="liquid-glass animate-liquid block size-full rounded-2xl" />
+        </span>
+        {TABS.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={active === key}
+            onClick={() => void navigate({ to: ".", search: { aba: key }, replace: true })}
+            className={cn(
+              "press relative z-10 flex flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-[11px] font-semibold transition-colors duration-300",
+              active === key ? "text-foreground" : "text-muted-foreground hover:text-foreground/80",
+            )}
+          >
+            <Icon
               className={cn(
-                "press flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-semibold",
-                active === key
-                  ? "border-foreground/25 bg-foreground/10 text-foreground"
-                  : "border-border bg-secondary/40 text-muted-foreground",
+                "size-5 transition-transform duration-500 ease-[cubic-bezier(0.34,1.36,0.5,1)]",
+                active === key && "-translate-y-px scale-110",
               )}
-            >
-              <Icon className="size-4" aria-hidden />
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
+              aria-hidden
+            />
+            {label}
+          </button>
+        ))}
+      </nav>
 
-      <div key={active} className="mt-5">
+      <div key={active} className="mt-5 animate-swap">
         {active === "usuarios" && <UsersTab />}
         {active === "api" && <ApiTab />}
         {active === "robos" && <RobotsTab />}

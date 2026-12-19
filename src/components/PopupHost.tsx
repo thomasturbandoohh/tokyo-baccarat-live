@@ -101,7 +101,7 @@ export function PopupHost() {
                 tone.iconBg,
               )}
             >
-              <Emoji char={popup.emoji} size={22} />
+              <Emoji char={popup.emoji} size={26} float />
             </div>
             <div className="min-w-0 flex-1">
               <p

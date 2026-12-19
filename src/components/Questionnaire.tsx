@@ -4,7 +4,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
-import { Brand, ResponsibleFooter } from "@/components/Brand";
+import { ResponsibleFooter } from "@/components/Brand";
 import { Confetti } from "@/components/Confetti";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,13 @@ const STEPS = [
     key: "bankroll",
     tag: "Banca",
     question: "Quanto você costuma separar para jogar?",
-    options: ["Até R$ 50", "R$ 50 a R$ 200", "R$ 200 a R$ 500", "R$ 500 a R$ 1.000", "Acima de R$ 1.000"],
+    options: [
+      "Até R$ 50",
+      "R$ 50 a R$ 200",
+      "R$ 200 a R$ 500",
+      "R$ 500 a R$ 1.000",
+      "Acima de R$ 1.000",
+    ],
   },
   {
     key: "style",
@@ -55,7 +61,8 @@ export function Questionnaire() {
   const save = useMutation({
     mutationFn: async () => {
       if (!user) return;
-      const house = answers["house"] === "Outra" ? `Outra: ${otherHouse.trim()}` : (answers["house"] ?? "");
+      const house =
+        answers["house"] === "Outra" ? `Outra: ${otherHouse.trim()}` : (answers["house"] ?? "");
       const payload: OnboardingAnswers = {
         experience: answers["experience"] ?? "",
         house,
@@ -121,7 +128,9 @@ export function Questionnaire() {
           </div>
         ) : current ? (
           <div className="animate-swap">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-player">{current.tag}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-player">
+              {current.tag}
+            </p>
             <h1 className="mt-2 text-2xl font-bold leading-tight">{current.question}</h1>
             <div className="mt-6 grid gap-2.5" role="radiogroup" aria-label={current.question}>
               {current.options.map((opt, i) => {
@@ -168,14 +177,16 @@ export function Questionnaire() {
           </div>
         ) : (
           <div className="animate-swap">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-player">Termos de uso</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-player">
+              Termos de uso
+            </p>
             <h1 className="mt-2 text-2xl font-bold leading-tight">Antes de começar</h1>
             <div className="glass mt-6 space-y-4 rounded-2xl p-5 text-sm leading-relaxed text-muted-foreground">
               <div className="flex gap-3">
                 <Emoji char="🔞" size={28} />
                 <p>
-                  <strong className="text-foreground">Proibido para menores de 18 anos.</strong> Esta
-                  plataforma é só para adultos.
+                  <strong className="text-foreground">Proibido para menores de 18 anos.</strong>{" "}
+                  Esta plataforma é só para adultos.
                 </p>
               </div>
               <div className="flex gap-3">
@@ -195,7 +206,11 @@ export function Questionnaire() {
               />
               <span>
                 Tenho 18 anos ou mais e aceito os{" "}
-                <Link to="/termos" target="_blank" className="text-player underline underline-offset-4">
+                <Link
+                  to="/termos"
+                  target="_blank"
+                  className="text-player underline underline-offset-4"
+                >
                   Termos de uso
                 </Link>{" "}
                 e o aviso de jogo responsável.
@@ -216,9 +231,6 @@ export function Questionnaire() {
           >
             {step < TOTAL - 1 ? "Continuar" : save.isPending ? "Salvando…" : "Concluir"}
           </Button>
-          <div className="flex justify-center">
-            <Brand size="sm" className="opacity-60" />
-          </div>
           <ResponsibleFooter />
         </footer>
       )}

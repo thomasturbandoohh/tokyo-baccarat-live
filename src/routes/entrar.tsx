@@ -4,7 +4,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
 import loginDice from "@/assets/login-dice.jpg";
-import { Brand, ResponsibleFooter } from "@/components/Brand";
+import { ResponsibleFooter } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -95,12 +95,10 @@ function AuthPage() {
         <div className="absolute inset-0 bg-linear-to-b from-background/10 via-background/55 to-background" />
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-end px-5 pb-8 pt-[22dvh] md:justify-center md:pt-10">
-        <Brand size="lg" className="mb-8 animate-rise self-center" />
-
+      <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-[max(2.5rem,env(safe-area-inset-top))]">
         {awaitingEmail ? (
           <section className="glass animate-swap rounded-3xl px-6 py-8 text-center">
-            <Emoji char="⏳" size={60} />
+            <Emoji char="⏳" size={64} className="mx-auto" />
             <h1 className="mt-4 text-xl font-bold">Confirmação pendente</h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Sua conta foi criada. Enviamos um link de confirmação para{" "}

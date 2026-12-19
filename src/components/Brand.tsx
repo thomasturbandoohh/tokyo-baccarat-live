@@ -1,46 +1,26 @@
+import { Emoji } from "@/components/Emoji";
 import { cn } from "@/lib/utils";
-import tokyoLogo from "@/assets/tokyo-logo.webp";
-
-/** Marca oficial da plataforma — só a logo, sem fundo. */
-export function Brand({
-  size = "md",
-  className,
-}: {
-  size?: "sm" | "md" | "lg";
-  className?: string;
-}) {
-  // A logo é recortada (proporção ~3:1), então a altura define o tamanho.
-  const dimensions = size === "lg" ? "h-12" : size === "md" ? "h-9" : "h-6";
-  return (
-    <div className={cn("inline-flex items-center justify-center", dimensions, className)}>
-      <img
-        src={tokyoLogo}
-        alt="Tokyo"
-        width={640}
-        height={206}
-        className="h-full w-auto object-contain"
-      />
-    </div>
-  );
-}
 
 /** Tela cheia de abertura do robô. */
 export function BrandLoader() {
   return (
     <div
-      className="fixed inset-0 z-[90] flex animate-fade items-center justify-center bg-background/95 backdrop-blur-xl"
+      className="fixed inset-0 z-[90] flex animate-fade items-center justify-center bg-background/95"
       role="status"
       aria-label="Abrindo o robô"
       data-testid="robot-loader"
     >
       <div className="inline-flex flex-col items-center">
-        <Brand size="lg" className="animate-rise" />
+        <Emoji char="🤖" size={72} />
         <p
-          className="mt-6 animate-rise text-xs tracking-[0.25em] text-muted-foreground"
+          className="mt-7 animate-rise text-xs tracking-[0.25em] text-muted-foreground"
           style={{ "--i": 1 } as React.CSSProperties}
         >
           CONECTANDO À MESA
         </p>
+        <div className="mt-4 h-1 w-32 overflow-hidden rounded-full bg-foreground/10">
+          <div className="h-full w-1/3 animate-glide rounded-full bg-foreground/60" />
+        </div>
       </div>
     </div>
   );

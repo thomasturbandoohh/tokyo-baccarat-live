@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { Brand } from "@/components/Brand";
+import { Emoji } from "@/components/Emoji";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
 
@@ -21,7 +21,7 @@ function Index() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center">
-      <Brand size="lg" className="animate-fade" />
+      <Emoji char="🎲" size={56} />
     </div>
   );
 }

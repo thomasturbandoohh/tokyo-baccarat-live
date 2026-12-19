@@ -14,14 +14,12 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { PopupHost } from "@/components/PopupHost";
 import { Toaster } from "@/components/ui/sonner";
-import { Brand } from "@/components/Brand";
 import { Button } from "@/components/ui/button";
 import { SessionProvider } from "@/hooks/use-session";
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-8 px-5">
-      <Brand size="sm" />
       <div className="glass w-full max-w-sm rounded-3xl px-6 py-8 text-center">
         <h1 className="font-display text-6xl font-extrabold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Página não encontrada</h2>
@@ -45,7 +43,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-8 px-5">
-      <Brand size="sm" />
       <div className="glass w-full max-w-sm rounded-3xl px-6 py-8 text-center">
         <h1 className="text-xl font-bold tracking-tight text-foreground">
           Esta página não carregou

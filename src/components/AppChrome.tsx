@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Bot, History, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Brand, ResponsibleFooter } from "@/components/Brand";
+import { ResponsibleFooter } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
@@ -56,7 +56,6 @@ export function StatusScreen({
 }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-8 px-5 py-10">
-      <Brand size="sm" className="animate-rise" />
       <section
         className="glass w-full max-w-sm animate-rise rounded-3xl px-6 py-8 text-center"
         style={{ "--i": 1 } as React.CSSProperties}
@@ -82,7 +81,11 @@ export function SignOutButton() {
 
 export function AppSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-md space-y-4 px-5 pt-10" aria-busy="true" aria-label="Carregando">
+    <div
+      className="mx-auto w-full max-w-md space-y-4 px-5 pt-10"
+      aria-busy="true"
+      aria-label="Carregando"
+    >
       <div className="skeleton h-7 w-40" />
       <div className="skeleton h-44 w-full" />
       <div className="skeleton h-60 w-full" />

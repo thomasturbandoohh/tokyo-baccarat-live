@@ -27,29 +27,19 @@ function useSmooth(target: number, ms = 1400): number {
 
 type Tone = "player" | "banker" | "tie";
 
-const TONE: Record<Tone, { water: string; wave: string; glow: string }> = {
-  // Mesmas cores do tema (--player, --banker, --tie) em vez de hex soltos.
-  player: {
-    water: "bg-linear-to-t from-player-deep to-player",
-    wave: "text-[color-mix(in_oklab,var(--player)_55%,white)]",
-    glow: "bg-player/40",
-  },
-  banker: {
-    water: "bg-linear-to-t from-banker-deep to-banker",
-    wave: "text-[color-mix(in_oklab,var(--banker)_55%,white)]",
-    glow: "bg-banker/35",
-  },
-  tie: {
-    water: "bg-linear-to-t from-tie-deep to-tie",
-    wave: "text-[color-mix(in_oklab,var(--tie)_60%,white)]",
-    glow: "bg-tie/35",
-  },
+const TONE: Record<Tone, { water: string; surface: string }> = {
+  // A crista da onda usa exatamente a mesma cor do topo da água: sem linha na emenda.
+  player: { water: "bg-linear-to-t from-player-deep to-player", surface: "text-player" },
+  banker: { water: "bg-linear-to-t from-banker-deep to-banker", surface: "text-banker" },
+  tie: { water: "bg-linear-to-t from-tie-deep to-tie", surface: "text-tie" },
 };
 
+// Crista e vale alternados a cada 150 unidades; o SVG tem 200% de largura e anda 50%,
+// então o loop fecha sempre num ponto igual (sem pulo).
 const WAVE =
-  "M0 12 Q75 0 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 H0 Z";
+  "M0 20 Q75 4 150 20 T300 20 T450 20 T600 20 T750 20 T900 20 T1050 20 T1200 20 V40 H0 Z";
 
-/** Onda com blur suave (efeito cloudy) na superfície. */
+/** Água com duas ondas de verdade: uma ao fundo, translúcida, e outra na frente. */
 function Water({ tone, level, speed }: { tone: Tone; level: number; speed: number }) {
   const t = TONE[tone];
   return (
@@ -58,31 +48,29 @@ function Water({ tone, level, speed }: { tone: Tone; level: number; speed: numbe
       className="absolute inset-x-0 bottom-0 transition-[height] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
       style={{ height: `${level}%` }}
     >
-      <div className={cn("absolute inset-x-0 -top-6 h-10 blur-xl opacity-70", t.glow)} />
       <svg
-        viewBox="0 0 1200 24"
+        viewBox="0 0 1200 40"
         preserveAspectRatio="none"
         className={cn(
-          "absolute bottom-[calc(100%-1px)] left-0 h-5 w-[200%] animate-wave-back opacity-35",
-          t.wave,
+          "absolute bottom-[calc(100%-3px)] left-0 h-[18px] w-[200%] animate-wave-back opacity-45",
+          t.surface,
         )}
-        style={{ "--wave": `${speed * 1.55}s` } as React.CSSProperties}
+        style={{ "--wave": `${speed * 1.4}s` } as React.CSSProperties}
       >
         <path d={WAVE} fill="currentColor" />
       </svg>
       <svg
-        viewBox="0 0 1200 24"
+        viewBox="0 0 1200 40"
         preserveAspectRatio="none"
         className={cn(
-          "absolute bottom-[calc(100%-1px)] left-0 h-3 w-[200%] animate-wave opacity-70",
-          t.wave,
+          "absolute bottom-[calc(100%-3px)] left-0 h-[14px] w-[200%] animate-wave",
+          t.surface,
         )}
         style={{ "--wave": `${speed}s` } as React.CSSProperties}
       >
         <path d={WAVE} fill="currentColor" />
       </svg>
       <div className={cn("absolute inset-0", t.water)} />
-      <div className="absolute inset-x-0 top-0 h-8 bg-linear-to-b from-white/10 to-transparent" />
     </div>
   );
 }
