@@ -9,7 +9,12 @@ let deferred: InstallEvent | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
-if (typeof window !== "undefined") {
+let started = false;
+
+/** Liga o app instalável: guarda o pedido de instalação e registra o service worker. */
+export function startInstallSupport() {
+  if (started || typeof window === "undefined") return;
+  started = true;
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferred = e as InstallEvent;

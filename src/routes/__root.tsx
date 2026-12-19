@@ -16,7 +16,7 @@ import { PopupHost } from "@/components/PopupHost";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 import { SessionProvider } from "@/hooks/use-session";
-import "@/hooks/use-install";
+import { startInstallSupport } from "@/hooks/use-install";
 
 function NotFoundComponent() {
   return (
@@ -131,6 +131,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    startInstallSupport();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
