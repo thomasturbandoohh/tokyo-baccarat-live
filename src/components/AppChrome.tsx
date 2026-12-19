@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Bot, History, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { ResponsibleFooter } from "@/components/Brand";
+import { LoadingBar, ResponsibleFooter } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
@@ -22,19 +22,33 @@ export function BottomNav() {
       aria-label="Navegação principal"
       className="fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="glass grid w-full max-w-md grid-cols-3 rounded-2xl p-1.5">
+      {/* Barra compacta: só o ícone; o item ativo cresce e mostra o nome. */}
+      <div className="glass flex items-center gap-1 rounded-full p-1">
         {NAV.map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className={cn(
-              "press flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold text-muted-foreground transition-colors",
-              to === "/robos" && inRobot && "bg-foreground/8 text-foreground",
-            )}
-            activeProps={{ className: "bg-foreground/8 text-foreground" }}
-          >
-            <Icon className="size-5" aria-hidden />
-            {label}
+          <Link key={to} to={to} aria-label={label} className="press rounded-full">
+            {({ isActive }) => {
+              const on = isActive || (to === "/robos" && inRobot);
+              return (
+                <span
+                  className={cn(
+                    "flex h-10 items-center rounded-full px-3 text-[12px] font-semibold transition-[background-color,color,padding] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                    on
+                      ? "bg-foreground/10 pr-4 text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon className="size-[18px] shrink-0" aria-hidden />
+                  <span
+                    className={cn(
+                      "overflow-hidden whitespace-nowrap transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+                      on ? "ml-1.5 max-w-24 opacity-100" : "ml-0 max-w-0 opacity-0",
+                    )}
+                  >
+                    {label}
+                  </span>
+                </span>
+              );
+            }}
           </Link>
         ))}
       </div>
@@ -86,6 +100,7 @@ export function AppSkeleton() {
       aria-busy="true"
       aria-label="Carregando"
     >
+      <LoadingBar className="mx-auto w-28" />
       <div className="skeleton h-7 w-40" />
       <div className="skeleton h-44 w-full" />
       <div className="skeleton h-60 w-full" />

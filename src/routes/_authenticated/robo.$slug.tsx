@@ -203,17 +203,20 @@ function Dashboard() {
       <div className="flex flex-col pb-6 pt-5">
         {loading ? (
           <div className="space-y-3" aria-busy="true">
+            <div className="skeleton h-16" />
             <div className="skeleton h-72" />
             <div className="skeleton h-40" />
-            <div className="skeleton h-16" />
           </div>
         ) : (
           <div className="space-y-3">
-            {/* O sinal vem primeiro: é o que o usuário precisa ver sem rolar. */}
+            {/* Placar da sessão no topo, logo abaixo do nome do robô. */}
             <div className="animate-rise" style={{ "--i": 0 } as React.CSSProperties}>
-              <RobotCard phase={phase} signal={current} now={now} />
+              <SessionStats greens={stats.greens} reds={stats.reds} streak={stats.streak} />
             </div>
             <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
+              <RobotCard phase={phase} signal={current} now={now} />
+            </div>
+            <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
               <TableBars
                 player={t?.playerPct ?? 0}
                 banker={t?.bankerPct ?? 0}
@@ -222,9 +225,6 @@ function Dashboard() {
                 pick={current?.side ?? null}
                 muted={!online}
               />
-            </div>
-            <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
-              <SessionStats greens={stats.greens} reds={stats.reds} streak={stats.streak} />
             </div>
           </div>
         )}

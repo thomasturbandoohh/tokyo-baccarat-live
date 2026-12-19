@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { LoadingBar } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { useServerNow } from "@/hooks/use-clock";
 import type { Signal } from "@/lib/backend";
@@ -28,15 +29,9 @@ const SIDE = {
   },
 } as const;
 
-/** Barra fina de carregamento infinito, com brilho desfocado. */
+/** Barra de carregamento infinito: a mesma do app inteiro. */
 function GlideBar({ className }: { className?: string }) {
-  return (
-    <div className={cn("relative h-1 w-full", className)} aria-hidden>
-      <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/8">
-        <div className="h-full w-2/5 animate-glide rounded-full bg-linear-to-r from-transparent via-foreground/80 to-transparent" />
-      </div>
-    </div>
-  );
+  return <LoadingBar className={cn("w-full", className)} />;
 }
 
 function RotatingLine() {
