@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Emoji } from "@/components/Emoji";
 import { useLiveTopic } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
+import { getChosenRobot } from "@/lib/chosen-robot";
 import { historySince, mapEntries, sinceLogin } from "@/lib/history";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
@@ -54,12 +55,16 @@ function Bead({ signal }: { signal: Signal }) {
 }
 
 function HistoryPage() {
+  // Mostra o histórico do robô que o usuário escolheu (antes era sempre o "bacbo").
+  const [slug, setSlug] = useState<string | null>(null);
+  useEffect(() => setSlug(getChosenRobot() ?? "bacbo"), []);
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ["signals", "bacbo"],
-    queryFn: () => getBackend().listSignals("bacbo", 120),
+    queryKey: ["signals", slug],
+    queryFn: () => getBackend().listSignals(slug ?? "bacbo", 120),
+    enabled: slug !== null,
     refetchInterval: 15_000,
   });
-  useLiveTopic("signals", ["signals", "bacbo"]);
+  useLiveTopic("signals", ["signals", slug], slug !== null);
 
   // O histórico começa do zero a cada entrada na conta.
   const [since, setSince] = useState<number | null>(null);
@@ -74,13 +79,15 @@ function HistoryPage() {
   const chronological = mapEntries(signals);
 
   return (
-    <>
+    <div className="mx-auto max-w-md">
       <header className="animate-rise">
         <h1 className="text-2xl font-bold">Histórico</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">Entradas desde que você entrou na conta</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Entradas desde que você entrou na conta
+        </p>
       </header>
 
-      {isPending || since === null ? (
+      {isPending || since === null || slug === null ? (
         <div className="mt-6 space-y-4" aria-busy="true">
           <div className="skeleton h-20" />
           <div className="skeleton h-56" />
@@ -89,7 +96,11 @@ function HistoryPage() {
       ) : isError ? (
         <div className="glass mt-6 rounded-2xl p-6 text-center text-sm text-muted-foreground">
           Não foi possível carregar o histórico.{" "}
-          <button type="button" className="text-foreground underline" onClick={() => void refetch()}>
+          <button
+            type="button"
+            className="text-foreground underline"
+            onClick={() => void refetch()}
+          >
             Tentar de novo
           </button>
         </div>
@@ -102,17 +113,24 @@ function HistoryPage() {
           </p>
         </div>
       ) : (
-        <div className="mx-auto mt-6 max-w-md space-y-4">
-          <div className="grid animate-rise grid-cols-4 gap-2.5" style={{ "--i": 1 } as React.CSSProperties}>
+        <div className="mt-6 space-y-4">
+          <div
+            className="grid animate-rise grid-cols-4 gap-2.5"
+            style={{ "--i": 1 } as React.CSSProperties}
+          >
             {[
               { n: tally.win, label: "GREEN", cls: "text-success" },
-              { n: tally.g1, label: "GREEN G1", cls: "text-player" },
+              { n: tally.g1, label: "GREEN G1", cls: "text-success/80" },
               { n: tally.tie, label: "EMPATE", cls: "text-tie" },
               { n: tally.loss, label: "RED", cls: "text-banker" },
             ].map((c) => (
               <div key={c.label} className="glass rounded-2xl px-2 py-3.5 text-center">
-                <p className={cn("font-display text-2xl font-extrabold tabular-nums", c.cls)}>{c.n}</p>
-                <p className="mt-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground">{c.label}</p>
+                <p className={cn("font-display text-2xl font-extrabold tabular-nums", c.cls)}>
+                  {c.n}
+                </p>
+                <p className="mt-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground">
+                  {c.label}
+                </p>
               </div>
             ))}
           </div>
@@ -131,6 +149,6 @@ function HistoryPage() {
           </section>
         </div>
       )}
-    </>
+    </div>
   );
 }

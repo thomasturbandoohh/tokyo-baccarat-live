@@ -67,7 +67,13 @@ function Gate() {
         </StatusScreen>
       );
     }
-    if (profile.status === "blocked") return <AppSkeleton />;
+    if (profile.status === "blocked") {
+      return (
+        <StatusScreen emoji="🚫" title="Acesso bloqueado" action={<SignOutButton />}>
+          O seu acesso foi bloqueado pelo administrador. Se achar que foi engano, fale com ele.
+        </StatusScreen>
+      );
+    }
     if (profile.accessUntil && Date.parse(profile.accessUntil) <= Date.now()) {
       return (
         <StatusScreen emoji="🔒" title="Acesso encerrado" action={<SignOutButton />}>

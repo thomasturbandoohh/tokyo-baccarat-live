@@ -28,24 +28,26 @@ function useSmooth(target: number, ms = 1400): number {
 type Tone = "player" | "banker" | "tie";
 
 const TONE: Record<Tone, { water: string; wave: string; glow: string }> = {
+  // Mesmas cores do tema (--player, --banker, --tie) em vez de hex soltos.
   player: {
-    water: "bg-linear-to-t from-[#0a3d9e] to-[#1a6bff]",
-    wave: "text-[#6eb0ff]",
-    glow: "bg-[#3d8bff]/40",
+    water: "bg-linear-to-t from-player-deep to-player",
+    wave: "text-[color-mix(in_oklab,var(--player)_55%,white)]",
+    glow: "bg-player/40",
   },
   banker: {
-    water: "bg-linear-to-t from-[#8b1212] to-[#e02424]",
-    wave: "text-[#ff7a7a]",
-    glow: "bg-[#ff4040]/35",
+    water: "bg-linear-to-t from-banker-deep to-banker",
+    wave: "text-[color-mix(in_oklab,var(--banker)_55%,white)]",
+    glow: "bg-banker/35",
   },
   tie: {
-    water: "bg-linear-to-t from-[#9a6b00] to-[#e8b000]",
-    wave: "text-[#f5d060]",
-    glow: "bg-[#e8b000]/35",
+    water: "bg-linear-to-t from-tie-deep to-tie",
+    wave: "text-[color-mix(in_oklab,var(--tie)_60%,white)]",
+    glow: "bg-tie/35",
   },
 };
 
-const WAVE = "M0 12 Q75 0 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 H0 Z";
+const WAVE =
+  "M0 12 Q75 0 150 12 T300 12 T450 12 T600 12 T750 12 T900 12 T1050 12 T1200 12 V24 H0 Z";
 
 /** Onda com blur suave (efeito cloudy) na superfície. */
 function Water({ tone, level, speed }: { tone: Tone; level: number; speed: number }) {
@@ -61,7 +63,7 @@ function Water({ tone, level, speed }: { tone: Tone; level: number; speed: numbe
         viewBox="0 0 1200 24"
         preserveAspectRatio="none"
         className={cn(
-          "absolute bottom-[calc(100%-1px)] left-0 h-5 w-[200%] animate-wave-back opacity-40 blur-[3px]",
+          "absolute bottom-[calc(100%-1px)] left-0 h-5 w-[200%] animate-wave-back opacity-35",
           t.wave,
         )}
         style={{ "--wave": `${speed * 1.55}s` } as React.CSSProperties}
@@ -72,7 +74,7 @@ function Water({ tone, level, speed }: { tone: Tone; level: number; speed: numbe
         viewBox="0 0 1200 24"
         preserveAspectRatio="none"
         className={cn(
-          "absolute bottom-[calc(100%-1px)] left-0 h-3 w-[200%] animate-wave opacity-70 blur-[1.5px]",
+          "absolute bottom-[calc(100%-1px)] left-0 h-3 w-[200%] animate-wave opacity-70",
           t.wave,
         )}
         style={{ "--wave": `${speed}s` } as React.CSSProperties}
@@ -112,28 +114,36 @@ function Side({
       data-testid={`mesa-${side}`}
       className={cn(
         "relative h-40 flex-1 overflow-hidden rounded-[1.35rem] transition-[opacity,filter] duration-500 sm:h-48",
-        player ? "bg-[#0c2d7a]" : "bg-[#6b1010]",
+        player
+          ? "bg-[color-mix(in_oklab,var(--player-deep)_70%,black)]"
+          : "bg-[color-mix(in_oklab,var(--banker-deep)_70%,black)]",
         "shadow-[inset_0_1px_0_0_oklch(1_0_0/14%),0_8px_24px_oklch(0_0_0/35%)]",
         dimmed && "opacity-50 saturate-60",
       )}
     >
-      <div className="absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-white/8 to-transparent" aria-hidden />
+      <div
+        className="absolute inset-x-0 top-0 h-1/3 bg-linear-to-b from-white/8 to-transparent"
+        aria-hidden
+      />
       <Water tone={side} level={level} speed={player ? 8 : 9.5} />
       <div
         className={cn(
-          "absolute inset-y-0 flex w-[calc(100%-2.75rem)] flex-col items-center justify-center text-center sm:w-[calc(100%-3.25rem)]",
+          "absolute inset-y-0 flex w-[calc(100%-2.75rem)] flex-col items-center justify-center text-center sm:w-[calc(100%-4rem)]",
           player ? "left-0" : "right-0",
         )}
       >
-        <div className={cn("flex flex-col items-center", NUMBER, reveal ? NUMBER_ON : NUMBER_OFF)} aria-hidden={!reveal}>
-          <span className="font-display text-4xl font-extrabold leading-none tabular-nums text-white drop-shadow-lg sm:text-5xl">
+        <div
+          className={cn("flex flex-col items-center", NUMBER, reveal ? NUMBER_ON : NUMBER_OFF)}
+          aria-hidden={!reveal}
+        >
+          <span className="font-display text-3xl font-extrabold leading-none tabular-nums text-white drop-shadow-lg min-[380px]:text-4xl sm:text-5xl">
             {shown}%
           </span>
         </div>
       </div>
       <span
         className={cn(
-          "absolute bottom-3.5 w-[calc(100%-2.75rem)] text-center text-[11px] font-bold tracking-[0.28em] text-white/95 drop-shadow sm:w-[calc(100%-3.25rem)]",
+          "absolute bottom-3.5 w-[calc(100%-2.75rem)] text-center text-[11px] font-bold tracking-[0.2em] text-white/95 drop-shadow sm:w-[calc(100%-4rem)]",
           player ? "left-0" : "right-0",
         )}
       >
@@ -165,16 +175,31 @@ export function TableBars({
     <section
       aria-label="Resultados recentes da mesa"
       data-reveal={on}
-      className={cn("relative flex items-center gap-2 transition-[opacity,filter] duration-500", muted && "opacity-50 saturate-50")}
+      className={cn(
+        "relative flex items-center gap-2 transition-[opacity,filter] duration-500",
+        muted && "opacity-50 saturate-50",
+      )}
     >
-      <Side label="JOGADOR" pct={player} side="player" reveal={on} dimmed={on && pick === "banker"} />
-      <Side label="CASA" pct={banker} side="banker" reveal={on} dimmed={on && pick === "player"} />
-      <div className="absolute left-1/2 top-1/2 z-10 size-[6.75rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-background p-[5px] shadow-[0_6px_28px_oklch(0_0_0/45%)] sm:size-32">
-        <div className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full border-[3px] border-[#1a1200]/90 bg-linear-to-b from-[#c99200] to-[#8a6400]">
+      <Side
+        label="PLAYER"
+        pct={player}
+        side="player"
+        reveal={on}
+        dimmed={on && pick === "banker"}
+      />
+      <Side
+        label="BANKER"
+        pct={banker}
+        side="banker"
+        reveal={on}
+        dimmed={on && pick === "player"}
+      />
+      <div className="absolute left-1/2 top-1/2 z-10 size-[5.25rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-background p-[4px] min-[380px]:size-[6.25rem] sm:size-32 shadow-[0_6px_28px_oklch(0_0_0/45%)]">
+        <div className="relative flex size-full flex-col items-center justify-center overflow-hidden rounded-full border-[3px] border-[color-mix(in_oklab,var(--tie-deep)_30%,black)] bg-linear-to-b from-tie-deep to-[color-mix(in_oklab,var(--tie-deep)_70%,black)]">
           <Water tone="tie" level={tieLevel} speed={7} />
           <span
             className={cn(
-              "relative font-display text-2xl font-extrabold leading-none tabular-nums text-white drop-shadow-md sm:text-3xl",
+              "relative font-display text-xl font-extrabold leading-none tabular-nums text-white drop-shadow-md min-[380px]:text-2xl sm:text-3xl",
               NUMBER,
               on ? NUMBER_ON : cn(NUMBER_OFF, "h-0"),
             )}
@@ -182,7 +207,9 @@ export function TableBars({
           >
             {tieShown}%
           </span>
-          <span className="relative mt-0.5 text-[10px] font-bold tracking-[0.22em] text-white drop-shadow">EMPATE</span>
+          <span className="relative mt-0.5 text-[10px] font-bold tracking-[0.22em] text-white drop-shadow">
+            EMPATE
+          </span>
         </div>
       </div>
     </section>

@@ -14,8 +14,10 @@ const TONE: Record<PopupTone, { title: string; iconBg: string }> = {
 };
 
 const ORB = {
-  player: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.86_0.1_250),var(--player)_45%,var(--player-deep))]",
-  banker: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
+  player:
+    "bg-[radial-gradient(circle_at_32%_28%,oklch(0.86_0.1_250),var(--player)_45%,var(--player-deep))]",
+  banker:
+    "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
 } as const;
 
 const VISIBLE_MS = 3200;
@@ -24,7 +26,7 @@ const EXIT_MS = 320;
 export function PopupHost() {
   const popup = useSyncExternalStore(subscribePopups, getPopup, () => null);
   const [leaving, setLeaving] = useState(false);
-  const startX = useRef<number | null>(null);
+  const startY = useRef<number | null>(null);
   const [dragY, setDragY] = useState(0);
 
   useEffect(() => {
@@ -51,34 +53,38 @@ export function PopupHost() {
     <div
       className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-4 pt-[max(0.75rem,env(safe-area-inset-top))]"
       role="status"
-      aria-live="assertive"
+      aria-live="polite"
     >
       {popup && tone && (
         <div
           key={popup.id}
           data-testid="popup"
           className={cn(
-            "pointer-events-auto relative w-full max-w-[20rem] select-none",
+            "pointer-events-auto relative w-full max-w-[20rem] touch-none select-none",
             leaving ? "animate-popup-out" : "animate-popup-in",
           )}
-          style={dragY ? { transform: `translateY(${dragY}px)`, opacity: Math.max(0.35, 1 + dragY / 120) } : undefined}
+          style={
+            dragY
+              ? { transform: `translateY(${dragY}px)`, opacity: Math.max(0.35, 1 + dragY / 120) }
+              : undefined
+          }
           onPointerDown={(e) => {
-            startX.current = e.clientY;
+            startY.current = e.clientY;
             (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {
-            if (startX.current == null) return;
-            const dy = e.clientY - startX.current;
+            if (startY.current == null) return;
+            const dy = e.clientY - startY.current;
             if (dy < 0) setDragY(dy);
           }}
           onPointerUp={() => {
             if (dragY < -40) close();
             else setDragY(0);
-            startX.current = null;
+            startY.current = null;
           }}
           onPointerCancel={() => {
             setDragY(0);
-            startX.current = null;
+            startY.current = null;
           }}
         >
           <div
@@ -98,7 +104,12 @@ export function PopupHost() {
               <Emoji char={popup.emoji} size={22} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className={cn("font-display text-[13px] font-extrabold uppercase leading-tight tracking-wide", tone.title)}>
+              <p
+                className={cn(
+                  "font-display text-[13px] font-extrabold uppercase leading-tight tracking-wide",
+                  tone.title,
+                )}
+              >
                 {popup.title}
               </p>
               <p className="mt-0.5 text-[11px] leading-snug text-foreground/75">

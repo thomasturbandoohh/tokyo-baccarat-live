@@ -3,7 +3,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Brand, ResponsibleFooter } from "@/components/Brand";
-import { LiveRound } from "@/components/robot/LiveRound";
 import { RobotCard } from "@/components/robot/RobotCard";
 import { SessionStats } from "@/components/robot/SessionStats";
 import { TableBars } from "@/components/robot/TableBars";
@@ -93,7 +92,11 @@ function Dashboard() {
   const { slug } = Route.useParams();
   const now = useServerNow(1000);
 
-  const robots = useQuery({ queryKey: ["robots"], queryFn: () => getBackend().listRobots(), refetchInterval: 30_000 });
+  const robots = useQuery({
+    queryKey: ["robots"],
+    queryFn: () => getBackend().listRobots(),
+    refetchInterval: 30_000,
+  });
   const table = useQuery({
     queryKey: ["table", slug],
     queryFn: () => getBackend().getTableState(slug),
@@ -128,7 +131,8 @@ function Dashboard() {
       setArrival({ id: current.id, at: nowRef.current });
     }
     loadedOnce.current = true;
-    if (prev && current && prev.id === current.id && prev.status !== current.status) announce(current);
+    if (prev && current && prev.id === current.id && prev.status !== current.status)
+      announce(current);
   }, [current, signal.isSuccess]);
 
   const robot = robots.data?.find((r) => r.slug === slug);
@@ -145,7 +149,10 @@ function Dashboard() {
     return (
       <div className="glass mt-10 rounded-3xl p-8 text-center">
         <h1 className="text-xl font-bold">Robô não encontrado</h1>
-        <Link to="/robos" className="mt-4 inline-block text-sm text-player underline underline-offset-4">
+        <Link
+          to="/robos"
+          className="mt-4 inline-block text-sm text-player underline underline-offset-4"
+        >
           Voltar para os robôs
         </Link>
       </div>
@@ -163,8 +170,8 @@ function Dashboard() {
   const t = table.data;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100dvh-10rem)] w-full max-w-md flex-col">
-      <header className="flex animate-rise flex-col items-center gap-3 pt-8">
+    <div className="mx-auto flex w-full max-w-md flex-col">
+      <header className="flex animate-rise flex-col items-center gap-3">
         <Brand size="md" />
 
         <div className="flex w-full items-center justify-between gap-3">
@@ -195,18 +202,18 @@ function Dashboard() {
         </div>
       </header>
 
-      <div className="flex flex-1 flex-col justify-center pb-2 pt-5">
+      <div className="flex flex-col pb-6 pt-5">
         {loading ? (
           <div className="space-y-3" aria-busy="true">
-            <div className="skeleton h-16" />
+            <div className="skeleton h-72" />
             <div className="skeleton h-40" />
-            <div className="skeleton h-28" />
-            <div className="skeleton h-56" />
+            <div className="skeleton h-16" />
           </div>
         ) : (
           <div className="space-y-3">
+            {/* O sinal vem primeiro: é o que o usuário precisa ver sem rolar. */}
             <div className="animate-rise" style={{ "--i": 0 } as React.CSSProperties}>
-              <SessionStats greens={stats.greens} reds={stats.reds} streak={stats.streak} />
+              <RobotCard phase={phase} signal={current} now={now} />
             </div>
             <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
               <TableBars
@@ -219,10 +226,7 @@ function Dashboard() {
               />
             </div>
             <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
-              <LiveRound online={online} />
-            </div>
-            <div className="animate-rise" style={{ "--i": 3 } as React.CSSProperties}>
-              <RobotCard phase={phase} signal={current} now={now} />
+              <SessionStats greens={stats.greens} reds={stats.reds} streak={stats.streak} />
             </div>
           </div>
         )}

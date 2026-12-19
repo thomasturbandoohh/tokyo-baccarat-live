@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Emoji } from "@/components/Emoji";
+import { useServerNow } from "@/hooks/use-clock";
 import type { Signal } from "@/lib/backend";
+import { TIMING } from "@/lib/robot/engine";
 import type { Phase } from "@/lib/robot/phase";
 import { cn } from "@/lib/utils";
 
@@ -10,8 +12,7 @@ const ANALYZING = ["Analisando a mesa…", "Analisando padrões…", "Analisando
 const SIDE = {
   player: {
     color: "PLAYER",
-    name: "Azul",
-    bet: "Aposte no Jogador",
+    bet: "Aposte no Player",
     text: "text-player",
     bar: "bg-linear-to-r from-player-deep via-player to-foreground/60",
     orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.86_0.1_250),var(--player)_45%,var(--player-deep))]",
@@ -19,8 +20,7 @@ const SIDE = {
   },
   banker: {
     color: "BANKER",
-    name: "Vermelho",
-    bet: "Aposte na Casa",
+    bet: "Aposte no Banker",
     text: "text-banker",
     bar: "bg-linear-to-r from-banker-deep via-banker to-foreground/60",
     orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
@@ -53,13 +53,23 @@ function RotatingLine() {
   );
 }
 
-function Idle({ emoji, title, children }: { emoji: string; title: string; children: React.ReactNode }) {
+function Idle({
+  emoji,
+  title,
+  children,
+}: {
+  emoji: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex animate-swap flex-col items-center px-6 py-9 text-center">
       <div className="glass flex size-[4.5rem] items-center justify-center rounded-[1.4rem]">
         <Emoji char={emoji} size={40} />
       </div>
-      <h2 className="mt-5 text-balance text-[1.35rem] font-extrabold leading-tight tracking-tight">{title}</h2>
+      <h2 className="mt-5 text-balance text-[1.35rem] font-extrabold leading-tight tracking-tight">
+        {title}
+      </h2>
       <div className="mt-2 flex min-h-5 w-full flex-col items-center">{children}</div>
     </div>
   );
@@ -74,33 +84,28 @@ function Orb({ side }: { side: (typeof SIDE)[keyof typeof SIDE] }) {
         className="absolute inset-2 rounded-full opacity-30 blur-xl"
         style={{ background: side.glow }}
       />
-      <span className={cn("relative size-14 rounded-full shadow-[inset_0_-6px_10px_oklch(0_0_0/35%)]", side.orb)} />
+      <span
+        className={cn(
+          "relative size-14 rounded-full shadow-[inset_0_-6px_10px_oklch(0_0_0/35%)]",
+          side.orb,
+        )}
+      />
     </div>
   );
 }
 
-const CHIP = "rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap backdrop-blur-md";
+const CHIP =
+  "rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap backdrop-blur-md";
 
-/** Barra de tempo local: não depende do relógio global (evita re-render a cada 250ms). */
+/**
+ * Barra de tempo local, no relógio do servidor. A escala é sempre a janela máxima de aposta,
+ * então quem abre a tela no meio da janela vê o tempo que realmente sobra (antes a barra começava cheia).
+ */
 function BetTimer({ betUntil, barClass }: { betUntil: string; barClass: string }) {
-  const totalMs = useRef(0);
-  const [fraction, setFraction] = useState(1);
-  const [seconds, setSeconds] = useState(0);
-
-  useEffect(() => {
-    const until = Date.parse(betUntil);
-    const start = Date.now();
-    totalMs.current = Math.max(1000, until - start);
-
-    const tick = () => {
-      const left = until - Date.now();
-      setFraction(Math.max(0, Math.min(1, left / totalMs.current)));
-      setSeconds(Math.max(0, Math.ceil(left / 1000)));
-    };
-    tick();
-    const id = window.setInterval(tick, 200);
-    return () => window.clearInterval(id);
-  }, [betUntil]);
+  const now = useServerNow(200);
+  const left = Date.parse(betUntil) - now;
+  const fraction = Math.max(0, Math.min(1, left / TIMING.maxBet));
+  const seconds = Math.max(0, Math.ceil(left / 1000));
 
   return (
     <>
@@ -123,7 +128,10 @@ function BetTimer({ betUntil, barClass }: { betUntil: string; barClass: string }
       >
         <div className="absolute inset-0 overflow-hidden rounded-full bg-foreground/10">
           <div
-            className={cn("h-full origin-left rounded-full transition-transform duration-200 ease-linear", barClass)}
+            className={cn(
+              "h-full origin-left rounded-full transition-transform duration-200 ease-linear",
+              barClass,
+            )}
             style={{ transform: `scaleX(${fraction})` }}
           />
         </div>
@@ -132,7 +140,15 @@ function BetTimer({ betUntil, barClass }: { betUntil: string; barClass: string }
   );
 }
 
-export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal | null; now: number }) {
+export function RobotCard({
+  phase,
+  signal,
+  now,
+}: {
+  phase: Phase;
+  signal: Signal | null;
+  now: number;
+}) {
   const side = signal ? SIDE[signal.side] : null;
   const isEntry = phase === "entry" && !!signal && !!side;
 
@@ -144,17 +160,21 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
       aria-live="polite"
       data-testid="robot-card"
       data-phase={phase}
-      className="glass relative overflow-hidden rounded-[2rem]"
+      className="glass relative flex min-h-[19rem] flex-col justify-center overflow-hidden rounded-[2rem]"
     >
       {phase === "off" && (
         <Idle emoji="😴" title="Robô desligado">
-          <p className="text-sm text-muted-foreground">O administrador desligou este robô por enquanto.</p>
+          <p className="text-sm text-muted-foreground">
+            O administrador desligou este robô por enquanto.
+          </p>
         </Idle>
       )}
 
       {phase === "disconnected" && (
         <Idle emoji="📡" title="Mesa desconectada">
-          <p className="text-sm text-muted-foreground">Os sinais voltam assim que a mesa reconectar.</p>
+          <p className="text-sm text-muted-foreground">
+            Os sinais voltam assim que a mesa reconectar.
+          </p>
         </Idle>
       )}
 
@@ -179,7 +199,10 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
             {signal.gale === 1 ? "G1 · Repita a entrada" : "Entrada confirmada"}
           </p>
           <p
-            className={cn("mt-2 font-display text-[2.9rem] font-extrabold leading-none tracking-tight", side.text)}
+            className={cn(
+              "mt-2 font-display text-[2.9rem] font-extrabold leading-none tracking-tight",
+              side.text,
+            )}
             style={{ textShadow: `0 0 34px color-mix(in oklab, ${side.glow} 28%, transparent)` }}
           >
             {side.color}
@@ -190,7 +213,10 @@ export function RobotCard({ phase, signal, now }: { phase: Phase; signal: Signal
             {[0, 1].map((step) => (
               <span
                 key={step}
-                className={cn("h-1 w-9 rounded-full", step <= signal.gale ? "bg-foreground/80" : "bg-foreground/15")}
+                className={cn(
+                  "h-1 w-9 rounded-full",
+                  step <= signal.gale ? "bg-foreground/80" : "bg-foreground/15",
+                )}
               />
             ))}
           </div>

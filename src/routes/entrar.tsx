@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
 import loginDice from "@/assets/login-dice.jpg";
@@ -44,6 +45,7 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [awaitingEmail, setAwaitingEmail] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (ready && user) void navigate({ to: "/robos", replace: true });
@@ -171,16 +173,31 @@ function AuthPage() {
                 />
               </Field>
               <Field label="Senha" id="senha">
-                <Input
-                  id="senha"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete={tab === "entrar" ? "current-password" : "new-password"}
-                  maxLength={128}
-                  placeholder={tab === "entrar" ? "Sua senha" : "Mínimo de 8 caracteres"}
-                  className="h-12 rounded-xl bg-background/50"
-                />
+                <div className="relative">
+                  <Input
+                    id="senha"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete={tab === "entrar" ? "current-password" : "new-password"}
+                    maxLength={128}
+                    placeholder={tab === "entrar" ? "Sua senha" : "Mínimo de 8 caracteres"}
+                    className="h-12 rounded-xl bg-background/50 pr-12"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Esconder senha" : "Mostrar senha"}
+                    aria-pressed={showPassword}
+                    className="press absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-muted-foreground hover:text-foreground"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="size-4" aria-hidden />
+                    ) : (
+                      <Eye className="size-4" aria-hidden />
+                    )}
+                  </button>
+                </div>
               </Field>
 
               {tab === "criar" && (
@@ -193,11 +210,19 @@ function AuthPage() {
                   />
                   <span>
                     Li e aceito os{" "}
-                    <Link to="/termos" target="_blank" className="text-foreground underline underline-offset-4">
+                    <Link
+                      to="/termos"
+                      target="_blank"
+                      className="text-foreground underline underline-offset-4"
+                    >
                       Termos de uso
                     </Link>{" "}
                     e a{" "}
-                    <Link to="/privacidade" target="_blank" className="text-foreground underline underline-offset-4">
+                    <Link
+                      to="/privacidade"
+                      target="_blank"
+                      className="text-foreground underline underline-offset-4"
+                    >
                       Política de privacidade
                     </Link>
                     .
@@ -206,7 +231,10 @@ function AuthPage() {
               )}
 
               {error && (
-                <p role="alert" className="rounded-xl border border-banker/30 bg-banker/10 px-3.5 py-2.5 text-sm">
+                <p
+                  role="alert"
+                  className="rounded-xl border border-banker/30 bg-banker/10 px-3.5 py-2.5 text-sm"
+                >
                   {error}
                 </p>
               )}

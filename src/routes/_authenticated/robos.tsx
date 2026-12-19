@@ -17,13 +17,19 @@ export const Route = createFileRoute("/_authenticated/robos")({
 });
 
 const ART: Record<string, string> = { bacbo: cardBacBo, megasicbac: cardMegaSicBac };
-const LOADER_MS = 2400;
+// Só o tempo da marca aparecer; antes eram 2,4 s de espera artificial.
+const LOADER_MS = 700;
 
 function Robots() {
   const { profile } = useSession();
   const navigate = useNavigate();
   const [opening, setOpening] = useState<string | null>(null);
-  const { data: robots, isPending, isError, refetch } = useQuery({
+  const {
+    data: robots,
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["robots"],
     queryFn: () => getBackend().listRobots(),
     refetchInterval: 30_000,
@@ -45,14 +51,15 @@ function Robots() {
   const chosenRobot = chosen ? robots?.find((r) => r.slug === chosen) : undefined;
   const goDirect = !!chosenRobot?.enabled && !opening;
   useEffect(() => {
-    if (goDirect && chosen) void navigate({ to: "/robo/$slug", params: { slug: chosen }, replace: true });
+    if (goDirect && chosen)
+      void navigate({ to: "/robo/$slug", params: { slug: chosen }, replace: true });
   }, [goDirect, chosen, navigate]);
 
   const firstName = profile?.name.split(" ")[0] ?? "";
 
   if (chosen === undefined || goDirect || (chosen && isPending)) {
     return (
-      <div className="space-y-4" aria-busy="true">
+      <div className="mx-auto max-w-md space-y-4" aria-busy="true">
         <div className="skeleton h-12 w-48" />
         <div className="skeleton h-44" />
         <div className="skeleton h-64" />
@@ -61,7 +68,7 @@ function Robots() {
   }
 
   return (
-    <>
+    <div className="mx-auto max-w-md">
       {opening && <BrandLoader />}
       <header className="animate-rise">
         <p className="text-sm text-muted-foreground">Olá, {firstName}</p>
@@ -71,12 +78,16 @@ function Robots() {
       {isError ? (
         <div className="glass mt-6 rounded-2xl p-6 text-center text-sm text-muted-foreground">
           Não foi possível carregar os robôs.{" "}
-          <button type="button" className="text-foreground underline" onClick={() => void refetch()}>
+          <button
+            type="button"
+            className="text-foreground underline"
+            onClick={() => void refetch()}
+          >
             Tentar de novo
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-3.5 md:max-w-xl md:gap-5">
+        <div className="mt-6 grid grid-cols-2 gap-3.5">
           {isPending
             ? [0, 1].map((i) => <div key={i} className="skeleton aspect-[3/4.6]" />)
             : robots.map((robot, i) => {
@@ -100,22 +111,35 @@ function Robots() {
                         alt=""
                         width={530}
                         height={706}
-                        className={cn("aspect-[3/4] w-full object-cover", !available && "opacity-45 grayscale")}
+                        className={cn(
+                          "aspect-[3/4] w-full object-cover",
+                          !available && "opacity-45 grayscale",
+                        )}
                       />
                       <span
                         className={cn(
                           "absolute left-2.5 top-2.5 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur-md",
-                          available ? "bg-background/70 text-success" : "bg-background/80 text-muted-foreground",
+                          available
+                            ? "bg-background/70 text-success"
+                            : "bg-background/80 text-muted-foreground",
                         )}
                       >
                         <span
-                          className={cn("size-1.5 rounded-full", available ? "animate-blink bg-success" : "bg-muted-foreground")}
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            available ? "animate-blink bg-success" : "bg-muted-foreground",
+                          )}
                         />
                         {available ? "Disponível" : "Indisponível"}
                       </span>
                     </div>
                     <div className="px-3 py-3.5">
-                      <p className={cn("font-display text-[15px] font-bold tracking-wide", !available && "text-muted-foreground")}>
+                      <p
+                        className={cn(
+                          "font-display text-[15px] font-bold tracking-wide",
+                          !available && "text-muted-foreground",
+                        )}
+                      >
                         {robot.name.toUpperCase()}
                       </p>
                       <p className="mt-0.5 text-[11px] tracking-[0.2em] text-muted-foreground">
@@ -128,6 +152,6 @@ function Robots() {
         </div>
       )}
       <ResponsibleFooter className="mt-10" />
-    </>
+    </div>
   );
 }
