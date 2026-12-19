@@ -21,7 +21,7 @@ const ORB = {
 } as const;
 
 const VISIBLE_MS = 3200;
-const EXIT_MS = 320;
+const EXIT_MS = 300;
 
 export function PopupHost() {
   const popup = useSyncExternalStore(subscribePopups, getPopup, () => null);
@@ -95,20 +95,9 @@ export function PopupHost() {
               boxShadow: "0 12px 40px -12px oklch(0 0 0 / 55%), inset 0 1px 0 0 oklch(1 0 0 / 10%)",
             }}
           >
-            {!leaving && (
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-popup-shine bg-linear-to-r from-transparent via-white/12 to-transparent"
-              />
-            )}
-            {/* Emoji solto, sem card em volta: entra quicando e sai girando. */}
-            <span
-              className={cn(
-                "flex shrink-0 items-center justify-center",
-                leaving ? "animate-popup-emoji-out" : "animate-popup-emoji-in",
-              )}
-            >
-              <Emoji char={popup.emoji} size={34} float={false} />
+            {/* Emoji parado, dentro do card */}
+            <span className="flex size-9 shrink-0 items-center justify-center drop-shadow-[0_3px_5px_oklch(0_0_0/40%)]">
+              <Emoji char={popup.emoji} size={32} float={false} />
             </span>
             <div className="min-w-0 flex-1">
               <p
