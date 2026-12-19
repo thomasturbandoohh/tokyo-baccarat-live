@@ -24,7 +24,7 @@ export function BrandLoader() {
   );
 }
 
-/** Barra de carregamento única do app: trilho de vidro e brilho colorido deslizando. */
+/** Barra de carregamento única do app: cores correndo sem parar, num movimento só. */
 export function LoadingBar({ className }: { className?: string }) {
   return (
     <div
@@ -34,9 +34,7 @@ export function LoadingBar({ className }: { className?: string }) {
       )}
       aria-hidden
     >
-      <div className="absolute inset-y-0 left-0 w-1/2 animate-glide rounded-full bg-linear-to-r from-transparent via-player to-banker shadow-[0_0_12px_oklch(0.75_0.12_250/55%)]">
-        <div className="absolute inset-y-0 right-0 w-3 rounded-full bg-foreground/90 blur-[2px]" />
-      </div>
+      <div className="absolute inset-0 animate-flow rounded-full opacity-90 shadow-[0_0_12px_oklch(0.75_0.12_250/45%)]" />
     </div>
   );
 }

@@ -4,13 +4,13 @@ import { Emoji, EmojiText } from "@/components/Emoji";
 import { dismissPopup, getPopup, subscribePopups, type PopupTone } from "@/lib/popups";
 import { cn } from "@/lib/utils";
 
-const TONE: Record<PopupTone, { title: string; iconBg: string }> = {
-  win: { title: "text-success", iconBg: "bg-success/20 border-success/30" },
-  tie: { title: "text-tie", iconBg: "bg-tie/20 border-tie/30" },
-  gale: { title: "text-tie", iconBg: "bg-tie/20 border-tie/30" },
-  loss: { title: "text-banker", iconBg: "bg-banker/20 border-banker/30" },
-  lock: { title: "text-banker", iconBg: "bg-banker/20 border-banker/30" },
-  maintenance: { title: "text-tie", iconBg: "bg-tie/20 border-tie/30" },
+const TONE: Record<PopupTone, { title: string }> = {
+  win: { title: "text-success" },
+  tie: { title: "text-tie" },
+  gale: { title: "text-tie" },
+  loss: { title: "text-banker" },
+  lock: { title: "text-banker" },
+  maintenance: { title: "text-tie" },
 };
 
 const ORB = {
@@ -88,21 +88,28 @@ export function PopupHost() {
           }}
         >
           <div
-            className="flex items-center gap-2.5 rounded-2xl border border-white/10 px-3 py-2.5"
+            className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-white/10 px-3.5 py-2.5"
             style={{
               background: "oklch(0.16 0.012 265 / 88%)",
               backdropFilter: "blur(20px) saturate(1.3)",
               boxShadow: "0 12px 40px -12px oklch(0 0 0 / 55%), inset 0 1px 0 0 oklch(1 0 0 / 10%)",
             }}
           >
-            <div
+            {!leaving && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 animate-popup-shine bg-linear-to-r from-transparent via-white/12 to-transparent"
+              />
+            )}
+            {/* Emoji solto, sem card em volta: entra quicando e sai girando. */}
+            <span
               className={cn(
-                "flex size-10 shrink-0 items-center justify-center rounded-xl border",
-                tone.iconBg,
+                "flex shrink-0 items-center justify-center",
+                leaving ? "animate-popup-emoji-out" : "animate-popup-emoji-in",
               )}
             >
-              <Emoji char={popup.emoji} size={26} float />
-            </div>
+              <Emoji char={popup.emoji} size={34} float={false} />
+            </span>
             <div className="min-w-0 flex-1">
               <p
                 className={cn(

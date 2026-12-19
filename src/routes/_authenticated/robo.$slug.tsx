@@ -7,7 +7,7 @@ import { RobotCard } from "@/components/robot/RobotCard";
 import { SessionStats } from "@/components/robot/SessionStats";
 import { TableBars } from "@/components/robot/TableBars";
 import { useServerNow } from "@/hooks/use-clock";
-import { useLiveTopic } from "@/hooks/use-session";
+import { useLiveTopic, useSession } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
 import { clearChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
 import { startOfToday } from "@/lib/history";
@@ -92,6 +92,7 @@ function sessionStats(signals: Signal[]) {
 function Dashboard() {
   const { slug } = Route.useParams();
   const now = useServerNow(1000);
+  const { settings } = useSession();
 
   const robots = useQuery({
     queryKey: ["robots"],
@@ -169,7 +170,7 @@ function Dashboard() {
     now,
     seenAt: arrival && arrival.id === current?.id ? arrival.at : undefined,
   });
-  const online = phase !== "off" && phase !== "disconnected";
+  const online = phase !== "off" && phase !== "disconnected" && !settings?.maintenance;
   const t = table.data;
 
   return (
@@ -207,8 +208,8 @@ function Dashboard() {
         {loading ? (
           <div className="space-y-3" aria-busy="true">
             <div className="skeleton h-16" />
-            <div className="skeleton h-72" />
             <div className="skeleton h-40" />
+            <div className="skeleton h-72" />
           </div>
         ) : (
           <div className="space-y-3">
@@ -217,9 +218,6 @@ function Dashboard() {
               <SessionStats greens={stats.greens} reds={stats.reds} streak={stats.streak} />
             </div>
             <div className="animate-rise" style={{ "--i": 1 } as React.CSSProperties}>
-              <RobotCard phase={phase} signal={current} now={now} />
-            </div>
-            <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
               <TableBars
                 player={t?.playerPct ?? 0}
                 banker={t?.bankerPct ?? 0}
@@ -227,6 +225,14 @@ function Dashboard() {
                 reveal={phase === "entry"}
                 pick={current?.side ?? null}
                 muted={!online}
+              />
+            </div>
+            <div className="animate-rise" style={{ "--i": 2 } as React.CSSProperties}>
+              <RobotCard
+                phase={phase}
+                signal={current}
+                now={now}
+                maintenance={!!settings?.maintenance}
               />
             </div>
           </div>

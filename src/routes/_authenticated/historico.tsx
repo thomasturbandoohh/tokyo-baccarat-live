@@ -62,8 +62,7 @@ function HistoryPage() {
   const today = startOfToday();
   const { data, isPending, isError, refetch } = useQuery({
     queryKey: ["signals", slug, today],
-    queryFn: () =>
-      getBackend().listSignals(slug ?? "bacbo", 1000, new Date(today).toISOString()),
+    queryFn: () => getBackend().listSignals(slug ?? "bacbo", 1000, new Date(today).toISOString()),
     enabled: slug !== null,
     refetchInterval: 15_000,
   });
@@ -86,9 +85,6 @@ function HistoryPage() {
     <div className="mx-auto max-w-md">
       <header className="animate-rise">
         <h1 className="text-2xl font-bold">Histórico</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Entradas de hoje · zera à meia-noite
-        </p>
       </header>
 
       {isPending || since === null || slug === null ? (
@@ -112,14 +108,12 @@ function HistoryPage() {
         <div className="glass mt-6 animate-rise rounded-3xl px-6 py-10 text-center">
           <Emoji char="🤖" size={56} />
           <h2 className="mt-4 text-lg font-bold">Nenhum sinal ainda</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Assim que o robô enviar a primeira entrada, ela aparece aqui com o resultado.
-          </p>
         </div>
       ) : (
         <div className="mt-6 space-y-4">
+          {/* Placar num card só, como as abas do painel. */}
           <div
-            className="grid animate-rise grid-cols-4 gap-2.5"
+            className="glass grid animate-rise grid-cols-4 divide-x divide-foreground/8 rounded-[1.25rem] py-2.5"
             style={{ "--i": 1 } as React.CSSProperties}
           >
             {[
@@ -128,11 +122,16 @@ function HistoryPage() {
               { n: tally.tie, label: "EMPATE", cls: "text-tie" },
               { n: tally.loss, label: "RED", cls: "text-banker" },
             ].map((c) => (
-              <div key={c.label} className="glass rounded-2xl px-2 py-3.5 text-center">
-                <p className={cn("font-display text-2xl font-extrabold tabular-nums", c.cls)}>
+              <div key={c.label} className="px-1 text-center">
+                <p
+                  className={cn(
+                    "font-display text-lg font-extrabold leading-tight tabular-nums",
+                    c.cls,
+                  )}
+                >
                   {c.n}
                 </p>
-                <p className="mt-0.5 text-[10px] font-semibold tracking-wider text-muted-foreground">
+                <p className="mt-0.5 text-[9px] font-semibold tracking-wider text-muted-foreground">
                   {c.label}
                 </p>
               </div>

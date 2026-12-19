@@ -44,14 +44,6 @@ function Gate() {
   if (!ready || !user || !profile || !settings) return <AppSkeleton />;
 
   if (!profile.isAdmin) {
-    if (settings.maintenance) {
-      return (
-        <StatusScreen emoji="🛠️" title="Em manutenção" action={<SignOutButton />}>
-          Estamos fazendo ajustes na plataforma. Esta tela libera sozinha assim que a manutenção
-          terminar.
-        </StatusScreen>
-      );
-    }
     if (profile.status === "pending") {
       return (
         <StatusScreen emoji="⏳" title="Confirmação pendente" action={<SignOutButton />}>

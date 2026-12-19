@@ -59,9 +59,7 @@ function Idle({
 }) {
   return (
     <div className="flex animate-swap flex-col items-center px-6 py-9 text-center">
-      <div className="glass flex size-[4.5rem] items-center justify-center rounded-[1.4rem]">
-        <Emoji char={emoji} size={40} />
-      </div>
+      <Emoji char={emoji} size={64} float />
       <h2 className="mt-5 text-balance text-[1.35rem] font-extrabold leading-tight tracking-tight">
         {title}
       </h2>
@@ -139,13 +137,17 @@ export function RobotCard({
   phase,
   signal,
   now,
+  maintenance = false,
 }: {
   phase: Phase;
   signal: Signal | null;
   now: number;
+  /** Modo manutenção ligado no painel: o card avisa no lugar do sinal. */
+  maintenance?: boolean;
 }) {
   const side = signal ? SIDE[signal.side] : null;
-  const isEntry = phase === "entry" && !!signal && !!side;
+  const isEntry = !maintenance && phase === "entry" && !!signal && !!side;
+  const show = (p: Phase) => !maintenance && phase === p;
 
   // now só usado fora da entrada (phaseOf já rodou no pai); evita dependência contínua aqui
   void now;
@@ -154,35 +156,36 @@ export function RobotCard({
     <section
       aria-live="polite"
       data-testid="robot-card"
-      data-phase={phase}
+      data-phase={maintenance ? "maintenance" : phase}
       className="glass relative flex min-h-[19rem] flex-col justify-center overflow-hidden rounded-[2rem]"
     >
-      {phase === "off" && (
+      {maintenance && (
+        <Idle emoji="🛠️" title="Em manutenção">
+          <p className="text-sm text-muted-foreground">Os sinais voltam em breve.</p>
+        </Idle>
+      )}
+
+      {show("off") && (
         <Idle emoji="😴" title="Robô desligado">
-          <p className="text-sm text-muted-foreground">
-            O administrador desligou este robô por enquanto.
-          </p>
+          {null}
         </Idle>
       )}
 
-      {phase === "disconnected" && (
+      {show("disconnected") && (
         <Idle emoji="📡" title="Mesa desconectada">
-          <p className="text-sm text-muted-foreground">
-            Os sinais voltam assim que a mesa reconectar.
-          </p>
+          {null}
         </Idle>
       )}
 
-      {phase === "analyzing" && (
+      {show("analyzing") && (
         <Idle emoji="🤖" title="Aguarde">
           <RotatingLine />
           <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
 
-      {phase === "entering" && (
+      {show("entering") && (
         <Idle emoji="🎯" title="Entrando…">
-          <p className="text-sm text-muted-foreground">Preparando a entrada</p>
           <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
@@ -202,7 +205,6 @@ export function RobotCard({
           >
             {side.color}
           </p>
-          <p className="mt-2 text-sm font-semibold text-foreground/80">{side.bet}</p>
 
           <div className="mt-4 flex justify-center gap-2" aria-hidden>
             {[0, 1].map((step) => (
@@ -220,8 +222,8 @@ export function RobotCard({
         </div>
       )}
 
-      {phase === "waiting" && (
-        <Idle emoji="⏳" title="Aguarde o resultado da mesa…">
+      {show("waiting") && (
+        <Idle emoji="⏳" title="Aguardando o resultado">
           <GlideBar className="mt-6 max-w-44" />
         </Idle>
       )}
