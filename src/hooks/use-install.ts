@@ -15,6 +15,11 @@ if (typeof window !== "undefined") {
     deferred = e as InstallEvent;
     notify();
   });
+  if ("serviceWorker" in navigator && import.meta.env.PROD) {
+    const register = () => void navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if (document.readyState === "complete") register();
+    else window.addEventListener("load", register, { once: true });
+  }
   window.addEventListener("appinstalled", () => {
     deferred = null;
     notify();
