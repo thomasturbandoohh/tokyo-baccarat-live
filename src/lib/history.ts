@@ -33,3 +33,10 @@ export function clearHistorySince(): void {
 export function sinceLogin<T extends { createdAt: string }>(signals: readonly T[], since: number): T[] {
   return signals.filter((s) => Date.parse(s.createdAt) >= since);
 }
+
+/** Meia-noite de hoje no horário do aparelho: o placar e o histórico recomeçam todo dia. */
+export function startOfToday(now = Date.now()): number {
+  const d = new Date(now);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}

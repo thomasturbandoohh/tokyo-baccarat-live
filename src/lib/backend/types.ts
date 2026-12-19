@@ -101,7 +101,8 @@ export interface Backend {
   listRobots(): Promise<Robot[]>;
   getTableState(robot: string): Promise<TableState | null>;
   getLatestSignal(robot: string): Promise<Signal | null>;
-  listSignals(robot: string, limit: number): Promise<Signal[]>;
+  /** Sinais do robô, do mais novo ao mais antigo; com `since`, só os criados a partir dessa data (ISO). */
+  listSignals(robot: string, limit: number, since?: string): Promise<Signal[]>;
   /** Diferença (ms) entre o relógio do servidor e o deste aparelho. */
   clockOffset(): Promise<number>;
   subscribe(topic: Topic, cb: () => void): () => void;

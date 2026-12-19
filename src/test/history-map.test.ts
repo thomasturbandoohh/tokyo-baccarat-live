@@ -28,3 +28,12 @@ describe("mapa do histórico", () => {
     expect(sinceLogin(signals, Date.parse("2026-12-09T21:00:00Z"))).toEqual([]);
   });
 });
+
+import { startOfToday } from "@/lib/history";
+
+describe("startOfToday", () => {
+  it("volta para a meia-noite do mesmo dia", () => {
+    const noon = new Date(2026, 11, 19, 15, 30).getTime();
+    expect(startOfToday(noon)).toBe(new Date(2026, 11, 19, 0, 0, 0, 0).getTime());
+  });
+});

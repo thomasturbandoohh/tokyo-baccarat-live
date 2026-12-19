@@ -7,7 +7,7 @@ import { Emoji } from "@/components/Emoji";
 import { useLiveTopic } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
 import { getChosenRobot } from "@/lib/chosen-robot";
-import { historySince, mapEntries, sinceLogin } from "@/lib/history";
+import { historySince, mapEntries, sinceLogin, startOfToday } from "@/lib/history";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -58,17 +58,21 @@ function HistoryPage() {
   // Mostra o histórico do robô que o usuário escolheu (antes era sempre o "bacbo").
   const [slug, setSlug] = useState<string | null>(null);
   useEffect(() => setSlug(getChosenRobot() ?? "bacbo"), []);
+  // Recomeça todo dia à meia-noite; a chave muda junto com o dia.
+  const today = startOfToday();
   const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ["signals", slug],
-    queryFn: () => getBackend().listSignals(slug ?? "bacbo", 120),
+    queryKey: ["signals", slug, today],
+    queryFn: () =>
+      getBackend().listSignals(slug ?? "bacbo", 1000, new Date(today).toISOString()),
     enabled: slug !== null,
     refetchInterval: 15_000,
   });
-  useLiveTopic("signals", ["signals", slug], slug !== null);
+  useLiveTopic("signals", ["signals", slug, today], slug !== null);
 
-  // O histórico começa do zero a cada entrada na conta.
-  const [since, setSince] = useState<number | null>(null);
-  useEffect(() => setSince(historySince()), []);
+  // O histórico começa do zero a cada entrada na conta e todo dia à meia-noite.
+  const [loginSince, setLoginSince] = useState<number | null>(null);
+  useEffect(() => setLoginSince(historySince()), []);
+  const since = loginSince === null ? null : Math.max(loginSince, today);
   const signals = since === null ? [] : sinceLogin(data ?? [], since);
   const tally = {
     win: signals.filter((s) => s.status === "win").length,
@@ -83,7 +87,7 @@ function HistoryPage() {
       <header className="animate-rise">
         <h1 className="text-2xl font-bold">Histórico</h1>
         <p className="mt-0.5 text-sm text-muted-foreground">
-          Entradas desde que você entrou na conta
+          Entradas de hoje · zera à meia-noite
         </p>
       </header>
 

@@ -248,13 +248,10 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       return row ? toSignal(row as Row) : null;
     },
 
-    async listSignals(robot, limit) {
-      const { data, error } = await sb
-        .from("signals")
-        .select("*")
-        .eq("robot", robot)
-        .order("created_at", { ascending: false })
-        .limit(limit);
+    async listSignals(robot, limit, since) {
+      let query = sb.from("signals").select("*").eq("robot", robot);
+      if (since) query = query.gte("created_at", since);
+      const { data, error } = await query.order("created_at", { ascending: false }).limit(limit);
       if (error) throw new Error("Não foi possível carregar o histórico.");
       return (data ?? []).map((r) => toSignal(r as Row));
     },

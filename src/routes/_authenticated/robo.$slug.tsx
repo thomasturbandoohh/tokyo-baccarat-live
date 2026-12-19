@@ -10,6 +10,7 @@ import { useServerNow } from "@/hooks/use-clock";
 import { useLiveTopic } from "@/hooks/use-session";
 import { getBackend, type Signal } from "@/lib/backend";
 import { clearChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
+import { startOfToday } from "@/lib/history";
 import { isWin } from "@/lib/robot/engine";
 import { pageHead } from "@/lib/head";
 import { showPopup } from "@/lib/popups";
@@ -107,15 +108,17 @@ function Dashboard() {
     queryFn: () => getBackend().getLatestSignal(slug),
     refetchInterval: 1500,
   });
+  // Placar do dia: recomeça sozinho à meia-noite (a chave muda com o dia).
+  const today = startOfToday(now);
   const history = useQuery({
-    queryKey: ["signals-history", slug],
-    queryFn: () => getBackend().listSignals(slug, 80),
+    queryKey: ["signals-history", slug, today],
+    queryFn: () => getBackend().listSignals(slug, 1000, new Date(today).toISOString()),
     refetchInterval: 8000,
   });
   useLiveTopic("robots", ["robots"]);
   useLiveTopic("table", ["table", slug]);
   useLiveTopic("signals", ["signal", slug]);
-  useLiveTopic("signals", ["signals-history", slug]);
+  useLiveTopic("signals", ["signals-history", slug, today]);
 
   const current = signal.data ?? null;
   const seen = useRef<{ id: string; status: Signal["status"] } | null>(null);
