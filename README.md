@@ -12,7 +12,7 @@ Toda a interface em português do Brasil.
 1. Ao entrar, não aparecem os cards: vai para a tela de login com "Criar conta" e "Entrar". Criar conta pede nome, e-mail e senha + caixa obrigatória "Li e aceito os Termos de uso e a Política de privacidade".
 2. Depois de criar conta aparece um card: confirmação pendente, o ADM vai analisar e aprovar.
 3. Depois que o admin aprova, o usuário passa por um questionário de 5 etapas com uma barra de progresso no topo que vai enchendo a cada etapa: (1) Experiência: "Você já joga Bac Bo?" (nunca, às vezes, todo dia); (2) Casa de apostas: qual plataforma usa (lista + outra); (3) Banca: quanto costuma separar (faixas); (4) Perfil de jogo: conservador, moderado, agressivo; (5) Termos de uso + aviso de jogo responsável (+18). Confete ao terminar.
-4. Tela de escolha do robô com só 2 cards, sem menu de três pontinhos: **Bac Bo – Evolution** (disponível) e **Mega Sic Bac – Pragmatic** (indisponível). Manter as mesmas imagens dos cards do print de referência (recortar do print anexado). Ao clicar no Bac Bo: animação de carregamento caprichada (logo "BAC BO" se montando e a linha "• LIVE" se preenchendo) e depois o dashboard.
+4. Tela de escolha do robô com só 2 cards, sem menu de três pontinhos: **Bac Bo – Evolution** (disponível) e **Aviador – Spribe** (indisponível). Manter as mesmas imagens dos cards do print de referência (recortar do print anexado). Ao clicar no Bac Bo: animação de carregamento caprichada (logo "BAC BO" se montando e a linha "• LIVE" se preenchendo) e depois o dashboard.
 5. Dashboard igual ao print de referência, mas melhor, com animações e cards bons, e sem aquele logo do topo. Barras JOGADOR (azul), EMPATE (amarelo, círculo central), CASA (vermelho), que sobem e descem suavemente conforme os resultados reais recentes da mesa. Navegação inferior: Robôs, Histórico, Perfil.
 
 **Card do robô: estados**
@@ -45,7 +45,7 @@ Emojis estilo Apple renderizados como imagem, para aparecerem iguais no Android.
 - Usuários: aprovar ou recusar pendentes, bloquear, desbloquear, excluir, definir validade do acesso. **Não** dá para editar nome nem ver/alterar senha ("isso é confidencial deles").
 - Aba **API**, com ícone de API: desligado mostra o card "Conectar mesa" com campo da chave e botão Ligar. Ligado: o card de ligar some e aparecem "Alterar chave" (chave mascarada em pontinhos, só os 4 últimos caracteres) e "Reconectar". A chave fica guardada só no servidor e nunca volta inteira para o navegador. O usuário configura a API pela plataforma, não no Supabase.
 - Status da mesa: conectada/desconectada.
-- Robôs: ligar/desligar Bac Bo e Mega Sic Bac.
+- Robôs: ligar/desligar Bac Bo e Aviador.
 - Avisos: mensagem que aparece para todos, centralizada e profissional, com emoji em cima.
 - Estatísticas: usuários ativos, pendentes, sinais do dia, taxa de acerto real.
 - Modo manutenção: desliga tudo, e os usuários veem só a tela "Em manutenção" até desativar.

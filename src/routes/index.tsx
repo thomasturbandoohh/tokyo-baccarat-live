@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { Emoji } from "@/components/Emoji";
+import { DiceLoader } from "@/components/Brand";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
 
@@ -19,9 +19,5 @@ function Index() {
     void navigate({ to: user ? "/robos" : "/entrar", replace: true });
   }, [ready, user, navigate]);
 
-  return (
-    <div className="flex min-h-dvh items-center justify-center">
-      <Emoji char="🎲" size={56} />
-    </div>
-  );
+  return <DiceLoader />;
 }

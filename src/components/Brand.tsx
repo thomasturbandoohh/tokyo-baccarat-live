@@ -1,6 +1,32 @@
 import { Emoji } from "@/components/Emoji";
 import { cn } from "@/lib/utils";
 
+/** Carregamento do app: só o dado girando, no centro da tela. */
+export function DiceLoader({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn("flex min-h-dvh items-center justify-center", className)}
+      role="status"
+      aria-label="Carregando"
+      aria-busy="true"
+      data-testid="dice-loader"
+    >
+      <span className="dice-stage">
+        <img
+          src="/emoji/1f3b2.webp"
+          alt=""
+          aria-hidden
+          width={72}
+          height={72}
+          draggable={false}
+          className="dice-spin"
+        />
+        <span className="dice-shadow" aria-hidden />
+      </span>
+    </div>
+  );
+}
+
 /** Tela cheia de abertura do robô. */
 export function BrandLoader() {
   return (

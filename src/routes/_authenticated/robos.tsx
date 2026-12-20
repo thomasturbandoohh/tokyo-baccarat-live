@@ -3,8 +3,8 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import cardBacBo from "@/assets/card-bacbo.jpg";
-import cardMegaSicBac from "@/assets/card-megasicbac.jpg";
-import { BrandLoader, ResponsibleFooter } from "@/components/Brand";
+import cardAviator from "@/assets/card-aviator.jpg";
+import { BrandLoader, DiceLoader, ResponsibleFooter } from "@/components/Brand";
 import { useLiveTopic, useSession } from "@/hooks/use-session";
 import { getBackend } from "@/lib/backend";
 import { getChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/robos")({
   component: Robots,
 });
 
-const ART: Record<string, string> = { bacbo: cardBacBo, megasicbac: cardMegaSicBac };
+const ART: Record<string, string> = { bacbo: cardBacBo, megasicbac: cardAviator };
 // Só o tempo da marca aparecer; antes eram 2,4 s de espera artificial.
 const LOADER_MS = 700;
 
@@ -58,13 +58,7 @@ function Robots() {
   const firstName = profile?.name.split(" ")[0] ?? "";
 
   if (chosen === undefined || goDirect || (chosen && isPending)) {
-    return (
-      <div className="mx-auto max-w-md space-y-4" aria-busy="true">
-        <div className="skeleton h-12 w-48" />
-        <div className="skeleton h-44" />
-        <div className="skeleton h-64" />
-      </div>
-    );
+    return <DiceLoader className="min-h-[70dvh]" />;
   }
 
   return (
@@ -109,8 +103,8 @@ function Robots() {
                       <img
                         src={ART[robot.slug]}
                         alt=""
-                        width={530}
-                        height={706}
+                        width={795}
+                        height={1060}
                         className={cn(
                           "aspect-[3/4] w-full object-cover",
                           !available && "opacity-45 grayscale",

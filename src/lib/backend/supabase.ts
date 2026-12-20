@@ -2,7 +2,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { publicSiteOrigin } from "./site-origin";
-import { ROBOTS_WITH_TABLE } from "./types";
+import { ROBOT_LABELS, ROBOTS_WITH_TABLE } from "./types";
 
 import { testTableKey } from "@/lib/table.functions";
 
@@ -215,11 +215,13 @@ export function createSupabaseBackend(url: string, key: string): Backend {
       if (error) throw new Error("Não foi possível carregar os robôs.");
       return (data ?? []).map((r) => {
         const row = r as Row;
+        const slug = str(row["slug"]);
+        const label = ROBOT_LABELS[slug];
         return {
-          slug: str(row["slug"]),
-          name: str(row["name"]),
-          provider: str(row["provider"]),
-          enabled: row["enabled"] === true && ROBOTS_WITH_TABLE.includes(str(row["slug"])),
+          slug,
+          name: label?.name ?? str(row["name"]),
+          provider: label?.provider ?? str(row["provider"]),
+          enabled: row["enabled"] === true && ROBOTS_WITH_TABLE.includes(slug),
         };
       });
     },
@@ -267,7 +269,9 @@ export function createSupabaseBackend(url: string, key: string): Backend {
     subscribe(topic, cb) {
       const channel = sb
         .channel(`bbt-${topic}-${++channelSeq}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: TABLE_OF[topic] }, () => cb())
+        .on("postgres_changes", { event: "*", schema: "public", table: TABLE_OF[topic] }, () =>
+          cb(),
+        )
         .subscribe();
       return () => {
         void sb.removeChannel(channel);
@@ -350,7 +354,10 @@ export function createSupabaseBackend(url: string, key: string): Backend {
         if (!token) throw new Error("Sua sessão expirou. Entre de novo.");
         const test = await testTableKey({ data: { key, token } });
         if (!test.ok) throw new Error(test.message);
-        const { error } = await sb.rpc("admin_api_save", { _key: key, _url: publicSiteOrigin(origin()) });
+        const { error } = await sb.rpc("admin_api_save", {
+          _key: key,
+          _url: publicSiteOrigin(origin()),
+        });
         fail(error, "Não foi possível salvar a chave.");
       },
       async apiReconnect() {

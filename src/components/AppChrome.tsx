@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Bot, History, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { LoadingBar, ResponsibleFooter } from "@/components/Brand";
+import { DiceLoader, ResponsibleFooter } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
@@ -93,17 +93,7 @@ export function SignOutButton() {
   );
 }
 
+/** Enquanto a conta carrega: só o dado girando, sem barra nem blocos. */
 export function AppSkeleton() {
-  return (
-    <div
-      className="mx-auto w-full max-w-md space-y-4 px-5 pt-10"
-      aria-busy="true"
-      aria-label="Carregando"
-    >
-      <LoadingBar className="mx-auto w-28" />
-      <div className="skeleton h-7 w-40" />
-      <div className="skeleton h-44 w-full" />
-      <div className="skeleton h-60 w-full" />
-    </div>
-  );
+  return <DiceLoader />;
 }

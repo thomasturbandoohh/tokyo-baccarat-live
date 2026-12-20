@@ -27,6 +27,14 @@ export interface AppSettings {
 }
 
 /** Robôs que têm fonte de sinais. Os outros ficam indisponíveis, mesmo se forem ligados no banco. */
+/**
+ * Nome mostrado de cada robô. O identificador no banco continua o mesmo
+ * (`megasicbac`), só a apresentação mudou para Aviador.
+ */
+export const ROBOT_LABELS: Readonly<Record<string, { name: string; provider: string }>> = {
+  megasicbac: { name: "Aviador", provider: "Spribe" },
+};
+
 export const ROBOTS_WITH_TABLE: readonly string[] = ["bacbo"];
 
 export interface Robot {
@@ -88,12 +96,19 @@ export type Topic = "profile" | "settings" | "robots" | "table" | "signals";
 export interface Backend {
   getUser(): Promise<AuthUser | null>;
   onAuthChange(cb: (user: AuthUser | null) => void): () => void;
-  signUp(input: { name: string; email: string; password: string }): Promise<{ needsEmailConfirm: boolean }>;
+  signUp(input: {
+    name: string;
+    email: string;
+    password: string;
+  }): Promise<{ needsEmailConfirm: boolean }>;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
 
   getProfile(userId: string): Promise<Profile | null>;
-  updatePrefs(userId: string, patch: { soundEnabled?: boolean; vibrationEnabled?: boolean }): Promise<void>;
+  updatePrefs(
+    userId: string,
+    patch: { soundEnabled?: boolean; vibrationEnabled?: boolean },
+  ): Promise<void>;
   completeOnboarding(userId: string, answers: OnboardingAnswers): Promise<void>;
   uploadAvatar(userId: string, image: Blob): Promise<void>;
 
