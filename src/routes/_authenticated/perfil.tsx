@@ -1,11 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Camera, ChevronRight, Download, LogOut, Share, ShieldCheck, SquarePlus } from "lucide-react";
+import { Camera, ChevronRight, LogOut, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { ResponsibleFooter } from "@/components/Brand";
-import { useInstall } from "@/hooks/use-install";
 import { useSession } from "@/hooks/use-session";
 import { getBackend } from "@/lib/backend";
 import { pageHead } from "@/lib/head";
@@ -23,7 +22,8 @@ function ProfilePage() {
   const qc = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["profile"] });
-  const fail = (e: unknown) => toast.error(e instanceof Error ? e.message : "Não foi possível salvar.");
+  const fail = (e: unknown) =>
+    toast.error(e instanceof Error ? e.message : "Não foi possível salvar.");
 
   const photo = useMutation({
     mutationFn: async (file: File) => {
@@ -60,7 +60,11 @@ function ProfilePage() {
           className="press relative"
         >
           <span className="flex size-24 items-center justify-center overflow-hidden rounded-full bg-secondary font-display text-2xl font-bold ring-2 ring-border">
-            {profile.avatarUrl ? <img src={profile.avatarUrl} alt="" className="size-full object-cover" /> : initials}
+            {profile.avatarUrl ? (
+              <img src={profile.avatarUrl} alt="" className="size-full object-cover" />
+            ) : (
+              initials
+            )}
           </span>
           <span className="cta absolute -bottom-0.5 -right-0.5 flex size-8 items-center justify-center rounded-full ring-4 ring-background">
             <Camera className="size-4" aria-hidden />
@@ -108,8 +112,6 @@ function ProfilePage() {
         </section>
       )}
 
-      <InstallCard />
-
       <section
         className="glass mt-4 animate-rise rounded-3xl"
         style={{ "--i": 3 } as React.CSSProperties}
@@ -126,66 +128,5 @@ function ProfilePage() {
 
       <ResponsibleFooter className="mt-8" />
     </div>
-  );
-}
-
-function InstallCard() {
-  const { installed, ios, canPrompt, install } = useInstall();
-  const [help, setHelp] = useState(false);
-  if (installed) return null;
-
-  const onClick = async () => {
-    if (canPrompt) {
-      if (await install()) toast.success("App instalado na tela inicial.");
-      return;
-    }
-    setHelp((v) => !v);
-  };
-
-  return (
-    <section
-      className="glass mt-4 animate-rise rounded-3xl"
-      style={{ "--i": 2.5 } as React.CSSProperties}
-    >
-      <button
-        type="button"
-        onClick={() => void onClick()}
-        className="press flex w-full items-center gap-3.5 px-5 py-4 text-left"
-      >
-        <Download className="size-5 text-success" aria-hidden />
-        <span className="flex-1 text-sm font-semibold">Instalar app</span>
-        <ChevronRight
-          className={`size-4 text-muted-foreground transition-transform ${help ? "rotate-90" : ""}`}
-          aria-hidden
-        />
-      </button>
-      {help && (
-        <ol className="space-y-2.5 border-t border-white/10 px-5 py-4 text-[13px] text-foreground/85">
-          {ios ? (
-            <>
-              <li className="flex items-center gap-2.5">
-                <Share className="size-4 shrink-0 text-player" aria-hidden />
-                No Safari, toque em Compartilhar
-              </li>
-              <li className="flex items-center gap-2.5">
-                <SquarePlus className="size-4 shrink-0 text-player" aria-hidden />
-                Escolha "Adicionar à Tela de Início"
-              </li>
-            </>
-          ) : (
-            <>
-              <li className="flex items-center gap-2.5">
-                <span className="w-4 shrink-0 text-center font-bold text-player">⋮</span>
-                No Chrome, abra o menu
-              </li>
-              <li className="flex items-center gap-2.5">
-                <SquarePlus className="size-4 shrink-0 text-player" aria-hidden />
-                Toque em "Instalar app" ou "Adicionar à tela inicial"
-              </li>
-            </>
-          )}
-        </ol>
-      )}
-    </section>
   );
 }

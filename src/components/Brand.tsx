@@ -1,51 +1,71 @@
-import { Emoji } from "@/components/Emoji";
+import { useState, type CSSProperties } from "react";
+
 import { cn } from "@/lib/utils";
 
-/** Carregamento do app: só o dado girando, no centro da tela. */
-export function DiceLoader({ className }: { className?: string }) {
+/**
+ * O dado do carregamento. Todo dado da tela gira no mesmo compasso: ao trocar de tela
+ * ele continua de onde estava, sem recomeçar nem pular.
+ */
+function Dice() {
+  const [delay] = useState(() =>
+    typeof performance === "undefined"
+      ? undefined
+      : `-${Math.round(performance.now() % DICE_TURN_MS)}ms`,
+  );
+  return (
+    <span
+      className="dice-stage"
+      style={{ "--dice-delay": delay } as CSSProperties}
+      suppressHydrationWarning
+    >
+      <span className="dice-halo" aria-hidden />
+      <img
+        src="/emoji/1f3b2.webp"
+        alt=""
+        aria-hidden
+        width={72}
+        height={72}
+        draggable={false}
+        className="dice-spin"
+      />
+    </span>
+  );
+}
+const DICE_TURN_MS = 1800;
+
+/** Carregamento do app: só o dado, parado bem no centro da tela, girando no lugar. */
+export function DiceLoader() {
   return (
     <div
-      className={cn("flex min-h-dvh items-center justify-center", className)}
+      className="fixed inset-0 z-[80] grid place-items-center dice-screen"
       role="status"
       aria-label="Carregando"
       aria-busy="true"
       data-testid="dice-loader"
     >
-      <span className="dice-stage">
-        <img
-          src="/emoji/1f3b2.webp"
-          alt=""
-          aria-hidden
-          width={72}
-          height={72}
-          draggable={false}
-          className="dice-spin"
-        />
-        <span className="dice-shadow" aria-hidden />
-      </span>
+      <Dice />
     </div>
   );
 }
 
-/** Tela cheia de abertura do robô. */
+/** Tela cheia de abertura do robô: o mesmo dado no centro, com o aviso logo abaixo. */
 export function BrandLoader() {
   return (
     <div
-      className="fixed inset-0 z-[90] flex animate-fade items-center justify-center bg-background/95"
+      className="fixed inset-0 z-[90] grid animate-fade place-items-center dice-screen"
       role="status"
       aria-label="Abrindo o robô"
       data-testid="robot-loader"
     >
-      <div className="inline-flex flex-col items-center">
-        <Emoji char="🤖" size={72} />
-        <p
-          className="mt-7 animate-rise text-xs tracking-[0.25em] text-muted-foreground"
-          style={{ "--i": 1 } as React.CSSProperties}
-        >
-          CONECTANDO À MESA
-        </p>
-        <LoadingBar className="mt-4 w-40" />
-      </div>
+      <Dice />
+      <p className="absolute left-0 right-0 top-[calc(50%+68px)] text-center text-xs tracking-[0.25em] text-muted-foreground">
+        CONECTANDO À MESA
+        <span className="dice-dots" aria-hidden>
+          <span>.</span>
+          <span>.</span>
+          <span>.</span>
+        </span>
+      </p>
     </div>
   );
 }

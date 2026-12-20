@@ -58,7 +58,7 @@ function Robots() {
   const firstName = profile?.name.split(" ")[0] ?? "";
 
   if (chosen === undefined || goDirect || (chosen && isPending)) {
-    return <DiceLoader className="min-h-[70dvh]" />;
+    return <DiceLoader />;
   }
 
   return (

@@ -206,7 +206,7 @@ function Dashboard() {
 
       <div className="flex flex-col pb-6 pt-5">
         {loading ? (
-          <DiceLoader className="min-h-[55dvh]" />
+          <DiceLoader />
         ) : (
           <div className="space-y-3">
             {/* Placar da sessão no topo, logo abaixo do nome do robô. */}
