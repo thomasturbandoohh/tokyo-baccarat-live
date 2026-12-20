@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { DiceLoader } from "@/components/Brand";
+import { PageLoader } from "@/components/Brand";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
 
@@ -19,5 +19,5 @@ function Index() {
     void navigate({ to: user ? "/robos" : "/entrar", replace: true });
   }, [ready, user, navigate]);
 
-  return <DiceLoader />;
+  return <PageLoader />;
 }

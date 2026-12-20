@@ -1,66 +1,38 @@
-import { useState, type CSSProperties } from "react";
-
 import { cn } from "@/lib/utils";
 
-/**
- * O dado do carregamento. Todo dado da tela gira no mesmo compasso: ao trocar de tela
- * ele continua de onde estava, sem recomeçar nem pular.
- */
-function Dice() {
-  const [delay] = useState(() =>
-    typeof performance === "undefined"
-      ? undefined
-      : `-${Math.round(performance.now() % DICE_TURN_MS)}ms`,
-  );
-  return (
-    <span
-      className="dice-stage"
-      style={{ "--dice-delay": delay } as CSSProperties}
-      suppressHydrationWarning
-    >
-      <span className="dice-halo" aria-hidden />
-      <img
-        src="/emoji/1f3b2.webp"
-        alt=""
-        aria-hidden
-        width={72}
-        height={72}
-        draggable={false}
-        className="dice-spin"
-      />
-    </span>
-  );
+/** O círculo do carregamento: pequeno, discreto, girando parado no centro. */
+function Ring() {
+  return <span className="load-ring" aria-hidden />;
 }
-const DICE_TURN_MS = 1800;
 
-/** Carregamento do app: só o dado, parado bem no centro da tela, girando no lugar. */
-export function DiceLoader() {
+/** Carregamento do app: só o círculo girando no centro da tela. */
+export function PageLoader() {
   return (
     <div
-      className="fixed inset-0 z-[80] grid place-items-center dice-screen"
+      className="fixed inset-0 z-[80] grid place-items-center load-screen"
       role="status"
       aria-label="Carregando"
       aria-busy="true"
-      data-testid="dice-loader"
+      data-testid="page-loader"
     >
-      <Dice />
+      <Ring />
     </div>
   );
 }
 
-/** Tela cheia de abertura do robô: o mesmo dado no centro, com o aviso logo abaixo. */
+/** Tela cheia de abertura do robô: o mesmo círculo no centro, com o aviso logo abaixo. */
 export function BrandLoader() {
   return (
     <div
-      className="fixed inset-0 z-[90] grid animate-fade place-items-center dice-screen"
+      className="fixed inset-0 z-[90] grid animate-fade place-items-center load-screen"
       role="status"
       aria-label="Abrindo o robô"
       data-testid="robot-loader"
     >
-      <Dice />
-      <p className="absolute left-0 right-0 top-[calc(50%+68px)] text-center text-xs tracking-[0.25em] text-muted-foreground">
+      <Ring />
+      <p className="absolute left-0 right-0 top-[calc(50%+40px)] text-center text-xs tracking-[0.25em] text-muted-foreground">
         CONECTANDO À MESA
-        <span className="dice-dots" aria-hidden>
+        <span className="load-dots" aria-hidden>
           <span>.</span>
           <span>.</span>
           <span>.</span>

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { DiceLoader, ResponsibleFooter } from "@/components/Brand";
+import { PageLoader, ResponsibleFooter } from "@/components/Brand";
 import { RobotCard } from "@/components/robot/RobotCard";
 import { SessionStats } from "@/components/robot/SessionStats";
 import { TableBars } from "@/components/robot/TableBars";
@@ -206,7 +206,7 @@ function Dashboard() {
 
       <div className="flex flex-col pb-6 pt-5">
         {loading ? (
-          <DiceLoader />
+          <PageLoader />
         ) : (
           <div className="space-y-3">
             {/* Placar da sessão no topo, logo abaixo do nome do robô. */}

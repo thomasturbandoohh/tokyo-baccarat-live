@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Bot, History, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { DiceLoader, ResponsibleFooter } from "@/components/Brand";
+import { PageLoader, ResponsibleFooter } from "@/components/Brand";
 import { Emoji } from "@/components/Emoji";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/hooks/use-session";
@@ -95,5 +95,5 @@ export function SignOutButton() {
 
 /** Enquanto a conta carrega: só o dado girando, sem barra nem blocos. */
 export function AppSkeleton() {
-  return <DiceLoader />;
+  return <PageLoader />;
 }

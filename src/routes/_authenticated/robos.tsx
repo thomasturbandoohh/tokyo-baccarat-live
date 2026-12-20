@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import cardBacBo from "@/assets/card-bacbo.jpg";
 import cardAviator from "@/assets/card-aviator.jpg";
-import { BrandLoader, DiceLoader, ResponsibleFooter } from "@/components/Brand";
+import { BrandLoader, PageLoader, ResponsibleFooter } from "@/components/Brand";
 import { useLiveTopic, useSession } from "@/hooks/use-session";
 import { getBackend } from "@/lib/backend";
 import { getChosenRobot, setChosenRobot } from "@/lib/chosen-robot";
@@ -58,7 +58,7 @@ function Robots() {
   const firstName = profile?.name.split(" ")[0] ?? "";
 
   if (chosen === undefined || goDirect || (chosen && isPending)) {
-    return <DiceLoader />;
+    return <PageLoader />;
   }
 
   return (

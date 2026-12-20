@@ -546,73 +546,29 @@
   animation: emoji-shadow 4.2s cubic-bezier(0.45, 0, 0.55, 1) 620ms infinite;
 }
 
-/* Dado do carregamento: parado no centro, dá uma volta inteira no lugar e assenta */
-@utility dice-screen {
+/* Carregamento: um círculo fino girando parado no centro */
+@utility load-screen {
   background-color: var(--color-background);
   background-image: var(--ambient);
 }
-@utility dice-stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-}
-@utility dice-spin {
-  position: relative;
-  width: 72px;
-  height: 72px;
-  user-select: none;
-  will-change: transform;
-  filter: drop-shadow(0 8px 10px oklch(0 0 0 / 45%));
-  animation: dice-spin 1.8s linear var(--dice-delay, 0ms) infinite;
-}
-@keyframes dice-spin {
-  0% {
-    transform: rotate(0deg) scale(1);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
-  }
-  62% {
-    transform: rotate(360deg) scale(1);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
-  }
-  74% {
-    transform: rotate(360deg) scale(1.07);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
-  }
-  88%,
-  100% {
-    transform: rotate(360deg) scale(1);
-  }
-}
-/* Luz macia atrás do dado, que acende quando ele assenta */
-@utility dice-halo {
-  position: absolute;
-  inset: -55%;
+@utility load-ring {
+  display: block;
+  width: 36px;
+  height: 36px;
   border-radius: 9999px;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklab, var(--player) 26%, transparent),
-    color-mix(in oklab, var(--banker) 10%, transparent) 55%,
-    transparent
-  );
-  animation: dice-halo 1.8s ease-in-out var(--dice-delay, 0ms) infinite;
+  border: 3px solid color-mix(in oklab, var(--color-foreground) 14%, transparent);
+  border-top-color: var(--player);
+  will-change: transform;
+  animation: load-ring 0.9s linear infinite;
 }
-@keyframes dice-halo {
-  0%,
-  55%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  76% {
-    opacity: 0.9;
-    transform: scale(1);
+@keyframes load-ring {
+  to {
+    transform: rotate(360deg);
   }
 }
-@utility dice-dots {
+@utility load-dots {
   & > span {
-    animation: dice-dot 1.2s ease-in-out infinite;
+    animation: load-dot 1.2s ease-in-out infinite;
   }
   & > span:nth-child(2) {
     animation-delay: 0.2s;
@@ -621,7 +577,7 @@
     animation-delay: 0.4s;
   }
 }
-@keyframes dice-dot {
+@keyframes load-dot {
   0%,
   100% {
     opacity: 0.2;
@@ -675,9 +631,9 @@
   }
 }
 
-/* O dado é o único aviso de carregamento, então continua girando mesmo assim. */
+/* O círculo é o único aviso de carregamento, então continua girando mesmo assim. */
 @media (prefers-reduced-motion: reduce) {
-  .dice-spin {
-    animation: dice-spin 1.8s linear var(--dice-delay, 0ms) infinite !important;
+  .load-ring {
+    animation: load-ring 0.9s linear infinite !important;
   }
 }
