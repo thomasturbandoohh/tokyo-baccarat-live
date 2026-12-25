@@ -24,7 +24,7 @@ const SIDE = {
     bet: "Aposte no Banker",
     text: "text-banker",
     bar: "bg-linear-to-r from-banker-deep via-banker to-foreground/60",
-    orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--bander-deep))]",
+    orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
     glow: "var(--banker)",
   },
 } as const;
