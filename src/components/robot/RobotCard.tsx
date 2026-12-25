@@ -24,7 +24,7 @@ const SIDE = {
     bet: "Aposte no Banker",
     text: "text-banker",
     bar: "bg-linear-to-r from-banker-deep via-banker to-foreground/60",
-    orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--banker-deep))]",
+    orb: "bg-[radial-gradient(circle_at_32%_28%,oklch(0.85_0.1_25),var(--banker)_45%,var(--bander-deep))]",
     glow: "var(--banker)",
   },
 } as const;
@@ -112,7 +112,7 @@ function BetTimer({ betUntil, barClass }: { betUntil: string; barClass: string }
       </div>
 
       <div
-        className="relative mx-auto mt-6 h-1.5 w-full max-w-48"
+        className="relative mx-auto mt-6 h-1.5 w-full max-w-36"
         role="progressbar"
         aria-label="Tempo para apostar"
         aria-valuemin={0}
